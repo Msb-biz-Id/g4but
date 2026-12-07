@@ -162,34 +162,43 @@ export default function PuprOrgStructure() {
 
                 {/* ══ BAGAN HIERARKI VISUAL SESUAI STRUKTUR RESMI ══════════════ */}
                 <div className="relative mb-14">
-                    {/* Kotak Puncak: Kepala Dinas PUPR */}
-                    <div className="flex flex-col items-center">
-                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#002B49] to-[#0A2540] border-2 border-[#FFB800] shadow-2xl text-center max-w-md w-full relative group">
-                            <div className="flex items-center justify-center gap-2 mb-1">
-                                <PuprEmblemSvg className="w-5 h-5" color="#FFB800" />
-                                <span className="text-[10px] font-mono tracking-widest text-[#FFB800] font-black uppercase">
-                                    PEMIMPIN OPD (CHECKER UTAMA)
-                                </span>
+                    {/* Baris Puncak: Kepala Dinas & Sekretariat Sejajar */}
+                    <div className="grid grid-cols-1 items-start gap-y-4 lg:grid-cols-3">
+                        {/* Kolom kiri sengaja kosong agar Kepala Dinas tepat di tengah */}
+                        <div className="hidden lg:block" aria-hidden="true" />
+
+                        {/* Kolom tengah: Kepala Dinas + garis turun ke percabangan */}
+                        <div className="flex flex-col items-center">
+                            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#002B49] to-[#0A2540] border-2 border-[#FFB800] shadow-2xl text-center w-full max-w-md relative group">
+                                <div className="flex items-center justify-center gap-2 mb-1">
+                                    <PuprEmblemSvg className="w-5 h-5" color="#FFB800" />
+                                    <span className="text-[10px] font-mono tracking-widest text-[#FFB800] font-black uppercase">
+                                        PEMIMPIN OPD (CHECKER UTAMA)
+                                    </span>
+                                </div>
+                                <h3 className="text-lg sm:text-xl font-black font-serif text-white">
+                                    Kepala Dinas PUPR Kabupaten Mimika
+                                </h3>
+                                <p className="text-[11px] font-mono text-slate-300 mt-0.5">
+                                    Akun: <span className="text-[#FFB800]">kepala.dinas@siperforma.local</span>
+                                </p>
                             </div>
-                            <h3 className="text-lg sm:text-xl font-black font-serif text-white">
-                                Kepala Dinas PUPR Kabupaten Mimika
-                            </h3>
-                            <p className="text-[11px] font-mono text-slate-300 mt-0.5">
-                                Akun: <span className="text-[#FFB800]">kepala.dinas@siperforma.local</span>
-                            </p>
+
+                            {/* Garis vertikal turun ke percabangan (desktop) */}
+                            <div className="hidden lg:block w-0.5 h-8 bg-[#FFB800]/60" />
                         </div>
 
-                        {/* Garis Vertikal Penghubung ke Sekretariat */}
-                        <div className="w-0.5 h-6 bg-[#FFB800]/60" />
-
-                        {/* Kotak Sekretariat */}
-                        <div className="px-5 py-2.5 rounded-xl bg-black/60 border border-amber-400/40 text-center text-xs font-mono text-amber-200 shadow-md">
-                            <span className="font-bold text-white">Sekretariat Dinas</span> • Penyelaras Perencanaan &amp; Keuangan
+                        {/* Kolom kanan: Sekretariat sejajar di samping, bukan membawahi bidang/seksi */}
+                        <div className="flex items-center justify-center lg:justify-start">
+                            <div className="hidden lg:block w-8 xl:w-10 h-0.5 bg-[#FFB800]/60 shrink-0" />
+                            <div className="px-5 py-2.5 rounded-xl bg-black/60 border border-amber-400/40 text-center text-xs font-mono text-amber-200 shadow-md max-w-sm w-full">
+                                <span className="font-bold text-white">Sekretariat Dinas</span> • Penyelaras Perencanaan &amp; Keuangan
+                            </div>
                         </div>
-
-                        {/* Garis Vertikal Turun ke Percabangan */}
-                        <div className="w-0.5 h-8 bg-[#FFB800]/60" />
                     </div>
+
+                    {/* Garis vertikal turun ke percabangan (mobile) */}
+                    <div className="lg:hidden w-0.5 h-8 bg-[#FFB800]/60 mx-auto" />
 
                     {/* Garis Horizontal Penghubung 4 Bidang Teknis */}
                     <div className="hidden lg:block relative mx-auto w-11/12">

@@ -1,0 +1,1 @@
+import{j as n}from"./app-Chv506gh.js";import{B as s}from"./button-n1ULRcKr.js";function a({className:t="",disabled:r,children:o,...m}){return n.jsx(s,{...m,className:t,disabled:r,children:o})}export{a as P};
