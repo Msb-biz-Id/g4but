@@ -117,6 +117,8 @@ Di dalam Terminal cPanel, masuk ke folder proyek dan buat file `.env`:
 
 ```bash
 cd /www/wwwroot/pupr.msb.biz.id
+
+cd /www/wwwroot/pupr.msb.biz.id
 cp .env.example .env
 nano .env
 ```
