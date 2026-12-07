@@ -41,12 +41,13 @@ class SecurityHeaders
             : '';
 
         return "default-src 'self'; ".
-            "script-src 'self' 'unsafe-inline'{$viteSrc}; ".
+            "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com{$viteSrc}; ".
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net https://fonts.googleapis.com{$viteSrc}; ".
             "img-src 'self' data: blob:; ".
             "font-src 'self' data: https://fonts.bunny.net https://fonts.gstatic.com; ".
-            "connect-src 'self'{$viteSrc}; ".
+            "connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com{$viteSrc}; ".
             "media-src 'self'; ".
+            "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; ".
             "object-src 'none'; ".
             "frame-ancestors 'self'; ".
             "base-uri 'self'; ".
