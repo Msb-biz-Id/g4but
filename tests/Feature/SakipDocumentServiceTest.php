@@ -26,7 +26,7 @@ class SakipDocumentServiceTest extends TestCase
         ]);
 
         Organization::create([
-            'code' => 'BAPPEDA-PB',
+            'code' => 'PERENCANAAN-PB',
             'name' => 'Badan Perencanaan Pembangunan Daerah',
             'type' => 'opd',
             'is_active' => true,

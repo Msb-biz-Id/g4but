@@ -1039,10 +1039,6 @@ class DashboardController extends Controller
                     ->download($filename);
             }
 
-            if ($type === 'rpjmd') {
-                abort(404, 'Modul RPJMD telah dinonaktifkan.');
-            }
-
             // Default: Laporan Eksekutif Capaian Kinerja & SAKIP Daerah
             $filters = [
                 'tahun_evaluasi' => $tahun,
@@ -1173,16 +1169,11 @@ class DashboardController extends Controller
             ]);
         }
 
-        // Tipe 4: Matriks RPJMD (Dinonaktifkan)
-        if ($type === 'rpjmd') {
-            abort(404, 'Modul RPJMD telah dinonaktifkan.');
-        }
-
         // Tipe Default: Dashboard Eksekutif Performance Monitoring
-        $rpjmdMatrix = ['rows' => []];
+        $monitoringMatrix = ['rows' => []];
         $filename = 'dashboard-monitoring-kinerja-'.$tahun.'-'.now()->format('Ymd-His').'.csv';
 
-        return response()->stream(function () use ($rpjmdMatrix, $tahun, $triwulan) {
+        return response()->stream(function () use ($monitoringMatrix, $tahun, $triwulan) {
             $out = fopen('php://output', 'w');
             fprintf($out, chr(0xEF).chr(0xBB).chr(0xBF));
             fputcsv($out, [
@@ -1203,7 +1194,7 @@ class DashboardController extends Controller
                 'Perangkat Daerah Pengampu',
             ]);
 
-            foreach ($rpjmdMatrix['rows'] as $row) {
+            foreach ($monitoringMatrix['rows'] as $row) {
                 fputcsv($out, [
                     $row['no'],
                     $tahun,

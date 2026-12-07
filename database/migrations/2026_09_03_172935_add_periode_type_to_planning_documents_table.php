@@ -9,12 +9,12 @@ use Illuminate\Support\Facades\Schema;
  * G-17: Tambah kolom periode_type ke planning_documents.
  *
  * Super Admin bisa set manual. Default otomatis dari tipe dokumen:
- *   5_tahunan : rpjmd, renstra
+ *   5_tahunan : renstra
  *   tahunan   : semua jenis lainnya
  */
 return new class extends Migration
 {
-    private const LIMA_TAHUNAN = ['rpjmd', 'renstra'];
+    private const LIMA_TAHUNAN = ['renstra'];
 
     public function up(): void
     {

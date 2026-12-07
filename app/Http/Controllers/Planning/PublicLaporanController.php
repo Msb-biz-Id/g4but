@@ -22,9 +22,9 @@ class PublicLaporanController extends Controller
         'perencanaan' => [
             'label' => 'Dokumen Perencanaan',
             'icon' => 'FileText',
-            'description' => 'Mencakup Renstra, RKPD, Renja, RKT, Perjanjian Kinerja (PK), DPA, Rencana Aksi, Pohon Kinerja, Cascading, Proses Bisnis, Manajemen Risiko, dan Cross-cutting',
+            'description' => 'Mencakup Renstra, Renja, Perjanjian Kinerja (PK), DPA, Rencana Aksi, Pohon Kinerja, Cascading, Proses Bisnis, Manajemen Risiko, dan Cross-cutting',
             'types' => [
-                'renstra', 'rkpd', 'renja', 'rkt',
+                'renstra', 'renja',
                 'perjanjian_kinerja', 'dpa', 'rencana_aksi',
                 'pohon_kinerja', 'cascading', 'proses_bisnis',
                 'manajemen_risiko', 'crosscutting',
@@ -60,11 +60,8 @@ class PublicLaporanController extends Controller
     ];
 
     private const TIPE_LABEL = [
-        'rpjmd' => 'Renstra PUPR',
         'renstra' => 'Renstra PUPR',
         'renja' => 'Renja',
-        'rkpd' => 'Renja / RKPD',
-        'rkt' => 'RKT',
         'dpa' => 'DPA',
         'rencana_aksi' => 'Rencana Aksi',
         'perjanjian_kinerja' => 'Perjanjian Kinerja (PK)',

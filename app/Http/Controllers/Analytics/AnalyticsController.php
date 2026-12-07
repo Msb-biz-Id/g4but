@@ -710,9 +710,7 @@ class AnalyticsController extends Controller
         // Prepend UTF-8 BOM so Excel opens indonesian characters properly
         fwrite($csv, "\xEF\xBB\xBF");
 
-        if ($type === 'rpjmd') {
-            abort(404, 'Modul RPJMD telah dinonaktifkan.');
-        } elseif ($type === 'trend') {
+        if ($type === 'trend') {
             $filename = 'analitik-tren-capaian-'.now()->format('YmdHis').'.csv';
             $rows = $this->buildTrend($filters);
             fputcsv($csv, [
@@ -1052,7 +1050,7 @@ class AnalyticsController extends Controller
         $data = ['generatedAt' => $generatedAt, 'year' => $year];
         $filename = 'analitik-'.$type.'-'.$year.'-'.now()->format('YmdHis').'.pdf';
 
-        if (in_array($type, ['rpjmd', 'sakip_docs_pemda', 'sakip_pemda', 'pko_pemda'], true)) {
+        if (in_array($type, ['sakip_docs_pemda', 'sakip_pemda', 'pko_pemda'], true)) {
             abort(404, 'Modul provinsi telah dinonaktifkan.');
         }
 

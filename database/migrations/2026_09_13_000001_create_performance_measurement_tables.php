@@ -8,23 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // 4.1 Realisasi RPJMD (SP/Bappeda)
-        Schema::create('realization_rpjmd_items', function (Blueprint $table) {
-            $table->id();
-            $table->text('mission')->nullable();
-            $table->text('goal')->nullable();
-            $table->text('goal_indicator')->nullable();
-            $table->text('objective')->nullable();
-            $table->text('objective_indicator')->nullable();
-            $table->string('unit', 100)->nullable();
-            $table->string('measurement_pattern', 20)->default('Positif'); // Positif, Negatif
-            $table->json('targets')->nullable(); // {"2025": x, "2026": y, ...}
-            $table->json('realizations')->nullable(); // {"2025": x, "2026": y, ...}
-            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->timestamps();
-        });
-
-        // 4.2 Realisasi IKU Pemerintah Daerah (SP/Bappeda)
+        // 4.2 Realisasi IKU Pemerintah Daerah
         Schema::create('realization_iku_items', function (Blueprint $table) {
             $table->id();
             $table->text('indicator_name');
@@ -124,6 +108,5 @@ return new class extends Migration
         Schema::dropIfExists('monitoring_action_plan_outputs');
         Schema::dropIfExists('realization_opd_items');
         Schema::dropIfExists('realization_iku_items');
-        Schema::dropIfExists('realization_rpjmd_items');
     }
 };

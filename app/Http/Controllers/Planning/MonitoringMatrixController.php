@@ -27,7 +27,6 @@ class MonitoringMatrixController extends Controller
     private const MATRIX_TYPES = [
         'renstra' => 'Renstra',
         'renja' => 'Renja',
-        'rkpd' => 'RKPD',
         'perjanjian_kinerja' => 'PK',
         'laporan_kinerja' => 'LKj',
         'evaluasi_sakip' => 'Evaluasi',

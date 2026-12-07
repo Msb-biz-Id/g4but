@@ -13,15 +13,11 @@ return new class extends Migration
     public function up(): void
     {
         // 1. Drop modul tabel provinsi
-        Schema::dropIfExists('realization_rpjmd_items');
         Schema::dropIfExists('realization_iku_items');
 
         // 2. Drop kolom spesifik provinsi di organizations
         if (Schema::hasTable('organizations')) {
             $colsToDrop = [];
-            if (Schema::hasColumn('organizations', 'is_bappeda')) {
-                $colsToDrop[] = 'is_bappeda';
-            }
             if (Schema::hasColumn('organizations', 'is_pilot_project')) {
                 $colsToDrop[] = 'is_pilot_project';
             }
@@ -44,11 +40,8 @@ return new class extends Migration
         // Add back columns if needed
         if (Schema::hasTable('organizations')) {
             Schema::table('organizations', function (Blueprint $table) {
-                if (! Schema::hasColumn('organizations', 'is_bappeda')) {
-                    $table->boolean('is_bappeda')->default(false)->after('is_active');
-                }
                 if (! Schema::hasColumn('organizations', 'is_pilot_project')) {
-                    $table->boolean('is_pilot_project')->default(false)->after('is_bappeda');
+                    $table->boolean('is_pilot_project')->default(false)->after('is_active');
                 }
             });
         }

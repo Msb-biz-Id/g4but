@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('planning_documents', function (Blueprint $table) {
             $table->id();
             $table->string('code', 50)->unique();
-            $table->string('type', 30); // rpjmd, renstra, renja
+            $table->string('type', 30); // renstra, renja
             $table->string('title', 255);
             $table->foreignId('organization_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('planning_period_id')->nullable()->constrained()->nullOnDelete();

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * Tabel yang dibuat:
  *  - performance_periods     : Periode tahunan kinerja (berbeda dari planning_periods)
- *  - planning_documents      : Dokumen perencanaan (RPJMD, Renstra, Renja)
+ *  - planning_documents      : Dokumen perencanaan (Renstra, Renja)
  *  - planning_trees          : Pohon kinerja (tujuan/sasaran/program/kegiatan)
  *  - cascading_relations     : Relasi cascading antar pohon kinerja
  *  - crosscutting_relations  : Relasi crosscutting lintas OPD
@@ -45,7 +45,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->foreignId('performance_period_id')->constrained()->cascadeOnDelete();
-            $table->string('type', 32)->index(); // rpjmd | renstra | renja
+            $table->string('type', 32)->index(); // renstra | renja
             $table->string('title');
             $table->text('description')->nullable();
             $table->string('document_number')->nullable();

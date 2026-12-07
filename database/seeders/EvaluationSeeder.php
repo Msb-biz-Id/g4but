@@ -127,7 +127,7 @@ class EvaluationSeeder extends Seeder
                 'status' => 'approved',
                 'evaluation_status' => 'final',
                 'scores' => [
-                    ['component' => 'Perencanaan Kinerja', 'criterion' => 'Kesesuaian Program Cipta Karya', 'score' => 25.80, 'max_score' => 30.00, 'weight' => 0.30, 'evaluator_comment' => 'Program air minum dan sanitasi sinkron dengan RPJMD.'],
+                    ['component' => 'Perencanaan Kinerja', 'criterion' => 'Kesesuaian Program Cipta Karya', 'score' => 25.80, 'max_score' => 30.00, 'weight' => 0.30, 'evaluator_comment' => 'Program air minum dan sanitasi sinkron dengan Renstra.'],
                     ['component' => 'Pengukuran Kinerja', 'criterion' => 'Verifikasi Realisasi Sambungan Rumah', 'score' => 26.00, 'max_score' => 30.00, 'weight' => 0.30, 'evaluator_comment' => 'Daftar nama dan koordinat penerima SR valid.'],
                     ['component' => 'Pelaporan Kinerja', 'criterion' => 'Pelaporan Kinerja Fisik & Keuangan', 'score' => 12.80, 'max_score' => 15.00, 'weight' => 0.15, 'evaluator_comment' => 'Penyusunan matriks capaian lengkap.'],
                     ['component' => 'Evaluasi Akuntabilitas Internal', 'criterion' => 'Pengendalian Mutu Konstruksi', 'score' => 8.50, 'max_score' => 10.00, 'weight' => 0.10, 'evaluator_comment' => 'Uji beton laboratorium rutin.'],

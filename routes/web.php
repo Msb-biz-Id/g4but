@@ -437,7 +437,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/{config}/reset', [SettingsController::class, 'reset'])->name('reset');
     });
 
-    // Dokumen Perencanaan: RPJMD / Renstra / Renja (FR-PLN-001/002/003)
+    // Dokumen Perencanaan: Renstra / Renja (FR-PLN-001/002/003)
     // Menggunakan prefix nama 'planning.docs' untuk menghindari konflik dengan
     // route 'planning.documents.*' yang sudah didaftarkan di PlanningController group di atas.
     Route::resource('planning/docs', PlanningDocumentController::class)

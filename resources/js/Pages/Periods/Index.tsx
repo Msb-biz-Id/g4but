@@ -89,7 +89,7 @@ interface Props extends PageProps {
 }
 
 const periodTypeLabels: Record<string, string> = {
-    rpjmd: 'Renstra / 5 Tahunan', renstra: 'Renstra / 5 Tahunan',
+    renstra: 'Renstra / 5 Tahunan',
     annual: 'Tahunan',
     semester: 'Semesteran',
     quarterly: 'Triwulan',
@@ -209,7 +209,7 @@ export default function PeriodsIndex({ auth, planningPeriods }: Props) {
         }
 
         setPlanningForm((prev) => {
-            const isMultiYear = prev.type === 'renstra' || prev.type === 'rpjmd';
+            const isMultiYear = prev.type === 'renstra';
             return {
                 ...prev,
                 year: String(y),
@@ -224,7 +224,7 @@ export default function PeriodsIndex({ auth, planningPeriods }: Props) {
     const handleTypeChange = (newType: string) => {
         setPlanningForm((prev) => {
             const y = parseInt(prev.year, 10) || currentYear;
-            const isMultiYear = newType === 'renstra' || newType === 'rpjmd';
+            const isMultiYear = newType === 'renstra';
             const end_date = isMultiYear ? `${y + 4}-12-31` : `${y}-12-31`;
             const code = isMultiYear ? `RENSTRA-${y}-${y + 4}` : `PP-${y}`;
             const name = isMultiYear ? `Renstra Perangkat Daerah ${y}-${y + 4}` : `Tahun Anggaran ${y}`;
@@ -245,7 +245,7 @@ export default function PeriodsIndex({ auth, planningPeriods }: Props) {
             const yearMatch = newStartDate.match(/^(\d{4})/);
             if (yearMatch) {
                 const y = parseInt(yearMatch[1], 10);
-                const isMultiYear = prev.type === 'renstra' || prev.type === 'rpjmd';
+                const isMultiYear = prev.type === 'renstra';
                 return {
                     ...prev,
                     start_date: newStartDate,
@@ -338,7 +338,7 @@ export default function PeriodsIndex({ auth, planningPeriods }: Props) {
 
         setEditingPlanningPeriod((prev) => {
             if (!prev) return null;
-            const isMultiYear = prev.type === 'renstra' || prev.type === 'rpjmd';
+            const isMultiYear = prev.type === 'renstra';
             return {
                 ...prev,
                 year: newYearStr,
@@ -354,7 +354,7 @@ export default function PeriodsIndex({ auth, planningPeriods }: Props) {
         setEditingPlanningPeriod((prev) => {
             if (!prev) return null;
             const y = parseInt(prev.year, 10) || currentYear;
-            const isMultiYear = newType === 'renstra' || newType === 'rpjmd';
+            const isMultiYear = newType === 'renstra';
             return {
                 ...prev,
                 type: newType,
@@ -834,7 +834,7 @@ export default function PeriodsIndex({ auth, planningPeriods }: Props) {
                                                                 <span className="font-medium text-gray-900 dark:text-gray-100">
                                                                     {period.name}
                                                                 </span>
-                                                                {(period.type === 'renstra' || period.type === 'rpjmd') && (
+                                                                {period.type === 'renstra' && (
                                                                     <Badge variant="outline" className="border-blue-500 text-blue-600 bg-blue-50 dark:bg-blue-950/40 text-[10px] py-0 px-1.5">
                                                                         Basis Evaluasi Renstra
                                                                     </Badge>

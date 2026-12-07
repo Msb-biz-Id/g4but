@@ -41,7 +41,7 @@ class PeriodController extends Controller
         $type = $input['type'] ?? 'annual';
         $year = ! empty($input['year']) ? (int) $input['year'] : (int) date('Y');
 
-        $isLimaTahunan = in_array($type, ['renstra', 'rpjmd'], true);
+        $isLimaTahunan = $type === 'renstra';
         if (empty($input['start_date'])) {
             $input['start_date'] = "{$year}-01-01";
         }
@@ -59,7 +59,7 @@ class PeriodController extends Controller
             'code' => ['required', 'string', 'max:50', Rule::unique('planning_periods', 'code')],
             'name' => ['required', 'string', 'max:200'],
             'year' => ['required', 'integer', 'min:2000', 'max:2100'],
-            'type' => ['required', 'string', 'max:20', Rule::in(['annual', 'renstra', 'rpjmd'])],
+            'type' => ['required', 'string', 'max:20', Rule::in(['annual', 'renstra'])],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'status' => ['required', 'string', 'max:20', Rule::in(['draft', 'active', 'closed', 'archived'])],
@@ -73,7 +73,7 @@ class PeriodController extends Controller
 
         $period = DB::transaction(function () use ($validated) {
             // Jika mengaktifkan periode, tutup periode aktif lain yang bertipe sama agar tidak ada konflik data
-            if ($validated['status'] === 'active' && in_array($validated['type'], ['annual', 'renstra', 'rpjmd'])) {
+            if ($validated['status'] === 'active' && in_array($validated['type'], ['annual', 'renstra'])) {
                 PlanningPeriod::where('type', $validated['type'])
                     ->where('status', 'active')
                     ->update(['status' => 'closed']);
@@ -96,7 +96,7 @@ class PeriodController extends Controller
             'code' => ['required', 'string', 'max:50', Rule::unique('planning_periods', 'code')->ignore($period->id)],
             'name' => ['required', 'string', 'max:200'],
             'year' => ['required', 'integer', 'min:2000', 'max:2100'],
-            'type' => ['required', 'string', 'max:20', Rule::in(['annual', 'renstra', 'rpjmd'])],
+            'type' => ['required', 'string', 'max:20', Rule::in(['annual', 'renstra'])],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'status' => ['required', 'string', 'max:20', Rule::in(['draft', 'active', 'closed', 'archived'])],
@@ -110,7 +110,7 @@ class PeriodController extends Controller
 
         DB::transaction(function () use ($validated, $period) {
             // Jika mengaktifkan periode, tutup periode aktif lain bertipe sama
-            if ($validated['status'] === 'active' && in_array($validated['type'], ['annual', 'renstra', 'rpjmd'])) {
+            if ($validated['status'] === 'active' && in_array($validated['type'], ['annual', 'renstra'])) {
                 PlanningPeriod::where('type', $validated['type'])
                     ->where('status', 'active')
                     ->where('id', '!=', $period->id)

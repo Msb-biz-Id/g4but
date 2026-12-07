@@ -55,14 +55,14 @@ class OpdAnalyticsService
     {
         $planningPeriod = PlanningPeriod::where('status', 'active')
             ->where(function ($q) {
-                $q->whereIn('type', ['renstra', 'rpjmd'])
+                $q->where('type', 'renstra')
                     ->orWhere('name', 'like', '%Renstra%')
                     ->orWhere('code', 'like', '%RENSTRA%');
             })
             ->orderByDesc('id')
             ->first()
             ?? PlanningPeriod::where(function ($q) {
-                $q->whereIn('type', ['renstra', 'rpjmd'])
+                $q->where('type', 'renstra')
                     ->orWhere('name', 'like', '%Renstra%')
                     ->orWhere('code', 'like', '%RENSTRA%');
             })
@@ -377,7 +377,7 @@ class OpdAnalyticsService
                 ];
             }
 
-            // Hitung tren panah dibanding tahun pertama siklus RPJMD
+            // Hitung tren panah dibanding tahun pertama siklus Renstra
             $firstYrIku = $years[0] ?? $year;
             $capFirst = $yearly[$firstYrIku]['achievement'] ?? null;
             $tren = '→';

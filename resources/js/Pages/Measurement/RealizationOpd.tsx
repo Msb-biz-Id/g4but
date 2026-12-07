@@ -168,9 +168,7 @@ interface Props {
     years: number[];
     activeYear?: number;
     activePlanningPeriod?: PlanningPeriodInfo | null;
-    activeRpjmdPeriod?: PlanningPeriodInfo | null;
     availablePlanningPeriods?: PlanningPeriodInfo[];
-    availableRpjmdPeriods?: PlanningPeriodInfo[];
     canManage: boolean;
     canManageAllOpd?: boolean;
 }
@@ -534,15 +532,13 @@ export default function RealizationOpd({
     years = [],
     activeYear,
     activePlanningPeriod,
-    activeRpjmdPeriod: propRpjmdPeriod,
     availablePlanningPeriods = [],
-    availableRpjmdPeriods: propRpjmdPeriods = [],
     canManage,
     canManageAllOpd,
 }: Props) {
     const isGlobalManager = Boolean(canManageAllOpd);
-    const activePeriod = activePlanningPeriod ?? propRpjmdPeriod;
-    const availablePeriods = availablePlanningPeriods.length > 0 ? availablePlanningPeriods : propRpjmdPeriods;
+    const activePeriod = activePlanningPeriod;
+    const availablePeriods = availablePlanningPeriods;
 
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);

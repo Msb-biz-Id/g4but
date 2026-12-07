@@ -68,7 +68,7 @@ const modules: Module[] = [
             {
                 icon: FileText,
                 label: 'Dokumen Perencanaan',
-                desc: 'Kelola 12 jenis dokumen: Renstra & Renja, Renstra, Renja, RKPD, DPA, Rencana Aksi & PK',
+                desc: 'Kelola 12 jenis dokumen: Renstra & Renja, Renstra, Renja, DPA, Rencana Aksi & PK',
             },
             {
                 icon: TreePine,

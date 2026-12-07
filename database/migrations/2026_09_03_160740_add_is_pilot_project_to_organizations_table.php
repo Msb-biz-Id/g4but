@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * G-11: Tambah flag is_pilot_project ke organizations.
- * Menandai 4 OPD Pilot Phase 1: Bappeda, Inspektorat, Koperasi & UKM, PUPR.
+ * Menandai OPD Pilot Phase 1: Inspektorat, Koperasi & UKM, PUPR.
  */
 return new class extends Migration
 {
@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::table('organizations', function (Blueprint $table) {
             if (! Schema::hasColumn('organizations', 'is_pilot_project')) {
-                $table->boolean('is_pilot_project')->default(false)->after('is_bappeda')
+                $table->boolean('is_pilot_project')->default(false)->after('is_active')
                     ->comment('G-11: true = OPD Pilot Phase 1 (4 OPD sesuai baseline §11)');
             }
         });

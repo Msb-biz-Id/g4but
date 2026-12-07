@@ -1,0 +1,1 @@
+import{j as n}from"./app-Dfx637Kj.js";import{B as s}from"./button-CASecnOd.js";function a({className:t="",disabled:r,children:o,...m}){return n.jsx(s,{...m,className:t,disabled:r,children:o})}export{a as P};

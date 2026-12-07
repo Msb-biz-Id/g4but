@@ -23,43 +23,27 @@ class PerformanceMeasurementController extends Controller
     private const DEFAULT_YEARS = [2025, 2026, 2027, 2028, 2029, 2030];
 
     /**
-     * Dapatkan rentang tahun dinamis untuk Realisasi RPJMD, IKU, dan OPD.
+     * Dapatkan rentang tahun dinamis untuk Realisasi Kinerja OPD.
      * Membaca dari data periode perencanaan Renstra / multi-tahun yang aktif.
      *
      * @return int[]
      */
-        private function getRpjmdYears(?int $periodId = null, ?PlanningPeriod &$selectedPeriod = null): array
-    {
-        return $this->getPlanningYears($periodId, $selectedPeriod);
-    }
-
     private function getPlanningYears(?int $periodId = null, ?PlanningPeriod &$selectedPeriod = null): array
     {
         if ($periodId) {
             $selectedPeriod = PlanningPeriod::find($periodId);
         } else {
-            // 1. Cari periode RPJMD aktif
+            // 1. Cari periode Renstra aktif
             $selectedPeriod = PlanningPeriod::where('status', 'active')
                 ->where(function ($q) {
-                    $q->where('type', 'rpjmd')
-                        ->orWhere('name', 'like', '%RPJMD%')
-                        ->orWhere('code', 'like', '%RPJMD%');
+                    $q->where('type', 'renstra')
+                        ->orWhere('name', 'like', '%Renstra%')
+                        ->orWhere('code', 'like', '%RENSTRA%');
                 })
                 ->orderByDesc('id')
                 ->first();
 
-            // 2. Jika tidak ada RPJMD aktif, cari RPJMD terbaru apapun statusnya
-            if (! $selectedPeriod) {
-                $selectedPeriod = PlanningPeriod::where(function ($q) {
-                    $q->where('type', 'rpjmd')
-                        ->orWhere('name', 'like', '%RPJMD%')
-                        ->orWhere('code', 'like', '%RPJMD%');
-                })
-                    ->orderByDesc('id')
-                    ->first();
-            }
-
-            // 3. Fallback ke periode perencanaan multi-tahun aktif lainnya (database-agnostic)
+            // 2. Fallback ke periode perencanaan multi-tahun aktif lainnya (database-agnostic)
             if (! $selectedPeriod) {
                 $selectedPeriod = PlanningPeriod::where('status', 'active')
                     ->orderByDesc('id')
@@ -84,17 +68,9 @@ class PerformanceMeasurementController extends Controller
         return ! empty($available) ? $available : self::DEFAULT_YEARS;
     }
 
-    /**
-     * Daftar periode RPJMD yang tersedia di sistem untuk dipilih oleh pengguna.
-     */
-        private function getAvailableRpjmdPeriods()
-    {
-        return $this->getAvailablePlanningPeriods();
-    }
-
     private function getAvailablePlanningPeriods()
     {
-        return PlanningPeriod::whereIn('type', ['renstra', 'rpjmd'])
+        return PlanningPeriod::where('type', 'renstra')
             ->orWhere('name', 'like', '%Renstra%')
             ->orWhere('code', 'like', '%RENSTRA%')
             ->orderByDesc('year')
@@ -123,19 +99,19 @@ class PerformanceMeasurementController extends Controller
 
     private function getActiveYear(): int
     {
-        $rpjmdYears = $this->getRpjmdYears();
+        $years = $this->getPlanningYears();
         $currentCalYear = (int) date('Y');
 
-        if (in_array($currentCalYear, $rpjmdYears, true)) {
+        if (in_array($currentCalYear, $years, true)) {
             return $currentCalYear;
         }
 
-        $activeAnnualYear = PlanningPeriod::where('status', 'active')->where('type', '!=', 'rpjmd')->value('year');
-        if ($activeAnnualYear && in_array((int) $activeAnnualYear, $rpjmdYears, true)) {
+        $activeAnnualYear = PlanningPeriod::where('status', 'active')->where('type', 'annual')->value('year');
+        if ($activeAnnualYear && in_array((int) $activeAnnualYear, $years, true)) {
             return (int) $activeAnnualYear;
         }
 
-        return $rpjmdYears[0] ?? $currentCalYear;
+        return $years[0] ?? $currentCalYear;
     }
 
     /**
@@ -214,7 +190,7 @@ class PerformanceMeasurementController extends Controller
 
         $periodId = $this->parseIntegerInput($request, 'period_id');
         $selectedPeriod = null;
-        $years = $this->getRpjmdYears($periodId, $selectedPeriod);
+        $years = $this->getPlanningYears($periodId, $selectedPeriod);
 
         $goals = collect();
         $items = collect();
@@ -266,8 +242,6 @@ class PerformanceMeasurementController extends Controller
             'years' => $years,
             'activePlanningPeriod' => $selectedPeriod,
             'availablePlanningPeriods' => $this->getAvailablePlanningPeriods(),
-            'activeRpjmdPeriod' => $selectedPeriod,
-            'availableRpjmdPeriods' => $this->getAvailablePlanningPeriods(),
             'activeYear' => $this->getActiveYear(),
             'canManage' => $canManage,
             'canManageAllOpd' => $canManageAllOpd,
@@ -918,7 +892,7 @@ class PerformanceMeasurementController extends Controller
             'organizations' => $organizations,
             'selectedOrgId' => $selectedOrgId,
             'year' => $year,
-            'availableYears' => $this->getRpjmdYears(),
+            'availableYears' => $this->getPlanningYears(),
             'canManage' => $canManage,
             'canManageAllOpd' => $canManageAllOpd,
         ]);
@@ -1101,7 +1075,7 @@ class PerformanceMeasurementController extends Controller
             'organizations' => $organizations,
             'selectedOrgId' => $selectedOrgId,
             'year' => $year,
-            'availableYears' => $this->getRpjmdYears(),
+            'availableYears' => $this->getPlanningYears(),
             'canManage' => $canManage,
             'canManageAllOpd' => $canManageAllOpd,
         ]);
@@ -1347,7 +1321,7 @@ class PerformanceMeasurementController extends Controller
         $currentYear = (int) ($request->input('year', date('Y')));
         $periodId = $this->parseIntegerInput($request, 'period_id');
         $selectedPeriod = null;
-        $years = $this->getRpjmdYears($periodId, $selectedPeriod);
+        $years = $this->getPlanningYears($periodId, $selectedPeriod);
 
         $user = $request->user();
         $orgId = $this->parseIntegerInput($request, 'organization_id');

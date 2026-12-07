@@ -109,9 +109,7 @@ class PlanningController extends Controller
         $periods = PerformancePeriod::orderByDesc('year')->get(['id', 'year']);
         $documentTypes = [
             'renstra' => 'Renstra',
-            'rkpd' => 'RKPD',
             'renja' => 'Renja',
-            'rkt' => 'Rencana Kinerja Tahunan (RKT)',
             'perjanjian_kinerja' => 'Perjanjian Kinerja (PK)',
             'dpa' => 'DPA',
             'rencana_aksi' => 'Rencana Aksi',
@@ -145,7 +143,7 @@ class PlanningController extends Controller
         $data = $request->validate([
             'organization_id' => 'required|exists:organizations,id',
             'performance_period_id' => 'required|exists:performance_periods,id',
-            'type' => 'required|in:renstra,rkpd,renja,rkt,perjanjian_kinerja,pk,dpa,rencana_aksi,pohon_kinerja,cascading,proses_bisnis,manajemen_risiko,crosscutting,iku,pedoman_teknis',
+            'type' => 'required|in:renstra,renja,perjanjian_kinerja,pk,dpa,rencana_aksi,pohon_kinerja,cascading,proses_bisnis,manajemen_risiko,crosscutting,iku,pedoman_teknis',
             'title' => 'required|string|max:300',
             'description' => 'nullable|string|max:1000',
             'document_number' => 'nullable|string|max:100',
@@ -235,7 +233,7 @@ class PlanningController extends Controller
         $data = $request->validate([
             'organization_id' => 'required|exists:organizations,id',
             'performance_period_id' => 'required|exists:performance_periods,id',
-            'type' => 'required|in:renstra,rkpd,renja,rkt,perjanjian_kinerja,pk,dpa,rencana_aksi,pohon_kinerja,cascading,proses_bisnis,manajemen_risiko,crosscutting,iku,pedoman_teknis',
+            'type' => 'required|in:renstra,renja,perjanjian_kinerja,pk,dpa,rencana_aksi,pohon_kinerja,cascading,proses_bisnis,manajemen_risiko,crosscutting,iku,pedoman_teknis',
             'title' => 'required|string|max:300',
             'description' => 'nullable|string|max:1000',
             'document_number' => 'nullable|string|max:100',

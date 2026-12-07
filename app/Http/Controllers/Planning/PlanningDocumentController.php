@@ -21,7 +21,7 @@ class PlanningDocumentController extends Controller
 {
     // ── BR-004: Whitelist tipe dokumen (baseline MOD-001 & MOD-003) ─────────
     private const ALLOWED_TYPES = [
-        'renstra', 'rkpd', 'renja', 'rkt',
+        'renstra', 'renja',
         'perjanjian_kinerja', 'pk',
         'dpa', 'rencana_aksi',
         'pohon_kinerja', 'cascading', 'proses_bisnis',
@@ -40,9 +40,7 @@ class PlanningDocumentController extends Controller
     // Label tampilan frontend
     public const TYPE_LABELS = [
         'renstra' => 'Renstra',
-        'rkpd' => 'RKPD',
         'renja' => 'Renja',
-        'rkt' => 'Rencana Kinerja Tahunan (RKT)',
         'perjanjian_kinerja' => 'Perjanjian Kinerja (PK)',
         'dpa' => 'DPA',
         'rencana_aksi' => 'Rencana Aksi',
