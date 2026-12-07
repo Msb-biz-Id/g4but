@@ -1,7 +1,6 @@
 import LandingPreloader from '@/Components/Landing/LandingPreloader';
 import Hero from '@/Components/Landing/Hero';
 import PartnerLogoSlider from '@/Components/Landing/PartnerLogoSlider';
-import CivicPortals from '@/Components/Landing/CivicPortals';
 import PuprOrgStructure from '@/Components/Landing/PuprOrgStructure';
 import Workflow from '@/Components/Landing/Workflow';
 import AiPreview from '@/Components/Landing/AiPreview';
@@ -72,9 +71,6 @@ export default function Welcome({
 
             {/* Slide Logo Mitra & Jaringan Strategis Dinamis */}
             <PartnerLogoSlider />
-
-            {/* Direct Public Services: Pohon Kinerja, Laporan SAKIP, Pusat Regulasi */}
-            <CivicPortals />
 
             {/* Bagan Struktur Organisasi Resmi PUPR Mimika (4 Bidang, 12 Seksi, UPTD) */}
             <PuprOrgStructure />
