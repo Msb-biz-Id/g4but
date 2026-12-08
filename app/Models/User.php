@@ -111,10 +111,20 @@ class User extends Authenticatable
         ])->exists();
     }
 
+    public function isKasubbagProgram(): bool
+    {
+        return $this->roles()->where('name', 'Kasubbag Program')->exists();
+    }
+
     public function isUnitScoped(): bool
     {
         return $this->roles()->whereIn('name', [
-            'Admin Sekretariat', 'Kepala Sekretariat', 'Admin Bidang', 'Kepala Bidang',
+            'Admin Sekretariat',
+            'Kepala Sekretariat',
+            'Kasubbag Keuangan',
+            'Kasubbag Umum dan Kepegawaian',
+            'Admin Bidang',
+            'Kepala Bidang',
         ])->exists();
     }
 
@@ -130,7 +140,7 @@ class User extends Authenticatable
      */
     public function scopeOrganizationIds(): array
     {
-        if ($this->isOpdAdmin() || $this->hasRole('Kepala OPD')) {
+        if ($this->isOpdAdmin() || $this->hasRole('Kepala OPD') || $this->isKasubbagProgram()) {
             return Organization::query()->pluck('id')->map(fn ($id) => (int) $id)->all();
         }
 
@@ -150,7 +160,15 @@ class User extends Authenticatable
     public function isOpdLevel(): bool
     {
         return $this->roles()->whereIn('name', [
-            'Admin OPD', 'Kepala OPD', 'Admin Sekretariat', 'Kepala Sekretariat', 'Admin Bidang', 'Kepala Bidang',
+            'Admin OPD',
+            'Kepala OPD',
+            'Kasubbag Program',
+            'Kasubbag Keuangan',
+            'Kasubbag Umum dan Kepegawaian',
+            'Admin Sekretariat',
+            'Kepala Sekretariat',
+            'Admin Bidang',
+            'Kepala Bidang',
         ])->exists();
     }
 

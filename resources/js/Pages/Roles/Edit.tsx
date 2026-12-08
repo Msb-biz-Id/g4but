@@ -67,13 +67,13 @@ const MODULE_INFO: Record<string, { title: string; desc: string }> = {
         title: 'Evaluasi Kinerja (SAKIP & LHE)',
         desc: 'Penilaian 4 komponen akuntabilitas kinerja SAKIP dan Lembar Hasil Evaluasi (LHE).',
     },
-    ews: {
+    early_warning: {
         title: 'Sistem Peringatan Dini (Early Warning System)',
         desc: 'Pemantauan anomali capaian, konfirmasi keterlambatan, dan mitigasi deviasi target kinerja.',
     },
-    notification: {
-        title: 'Notifikasi & Pengumuman Sistem',
-        desc: 'Penerimaan notifikasi dan penyiaran pengumuman penting kepada seluruh aparatur.',
+    communication: {
+        title: 'Notifikasi & Pengumuman Terarah (EWS)',
+        desc: 'Penerimaan notifikasi dan pengiriman pesan broadcast atau terarah ke Kepala Bidang.',
     },
     audit: {
         title: 'Log Audit & Jejak Rekam Sistem',
@@ -163,6 +163,10 @@ const PERMISSION_INFO: Record<string, { title: string; desc: string; actionLabel
     'agreement:approve': { title: 'Sahkan Perjanjian Kinerja', desc: 'Mengesahkan penetapan PK pimpinan secara resmi', actionLabel: 'Sahkan', actionColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' },
     'action_plan:view': { title: 'Lihat Rencana Aksi (Renaksi)', desc: 'Melihat rincian rencana aksi kegiatan tahunan', actionLabel: 'Lihat', actionColor: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
     'action_plan:manage': { title: 'Kelola Rencana Aksi (Renaksi)', desc: 'Menyusun jadwal kegiatan, sub-aksi, dan target', actionLabel: 'Kelola', actionColor: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300' },
+    'dpa:view': { title: 'Lihat Dokumen Pelaksanaan Anggaran (DPA)', desc: 'Melihat arsip dokumen DPA Dinas PUPR', actionLabel: 'Lihat', actionColor: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
+    'dpa:manage': { title: 'Kelola DPA (Kasubbag Keuangan)', desc: 'Mengunggah, memperbarui, dan memverifikasi dokumen DPA', actionLabel: 'Kelola', actionColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' },
+    'probis:view': { title: 'Lihat Peta Proses Bisnis (Probis)', desc: 'Melihat dokumen Peta Proses Bisnis Dinas PUPR', actionLabel: 'Lihat', actionColor: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
+    'probis:manage': { title: 'Kelola Proses Bisnis (Kasubbag Umum)', desc: 'Menyusun, memvalidasi, dan memperbarui Peta Proses Bisnis', actionLabel: 'Kelola', actionColor: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300' },
     'risk:view': { title: 'Lihat Profil Risiko Kinerja', desc: 'Melihat matriks daftar identifikasi risiko kinerja', actionLabel: 'Lihat', actionColor: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
     'risk:manage': { title: 'Kelola Profil Risiko Kinerja', desc: 'Menyusun analisis risiko dan rencana mitigasi', actionLabel: 'Kelola', actionColor: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300' },
     'planning:submit': { title: 'Ajukan Dokumen Perencanaan', desc: 'Mengirimkan dokumen perencanaan untuk diverifikasi', actionLabel: 'Ajukan', actionColor: 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300' },
@@ -198,6 +202,9 @@ const PERMISSION_INFO: Record<string, { title: string; desc: string; actionLabel
     'report:export_pdf': { title: 'Unduh Laporan Format PDF', desc: 'Mencetak laporan kinerja resmi berstandar dokumen PDF', actionLabel: 'PDF', actionColor: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300' },
     'report:export_xlsx': { title: 'Unduh Laporan Format Excel', desc: 'Mengekspor matriks tabel laporan ke lembar kerja Excel', actionLabel: 'Excel', actionColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' },
     'report:export_csv': { title: 'Unduh Laporan Format CSV', desc: 'Mengekspor data mentah laporan kinerja ke format CSV', actionLabel: 'CSV', actionColor: 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300' },
+    'unit_report:view': { title: 'Lihat Laporan Kinerja Unit Kerja', desc: 'Melihat laporan kinerja unit kerja beserta dokumentasi foto', actionLabel: 'Lihat', actionColor: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
+    'unit_report:manage': { title: 'Input Laporan Kinerja Unit Kerja', desc: 'Menyusun laporan kinerja unit kerja dengan multi-upload foto & keterangan', actionLabel: 'Kelola', actionColor: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300' },
+    'unit_report:review': { title: 'Reviu Laporan Kinerja Unit Kerja', desc: 'Meninjau dan memverifikasi laporan kinerja seluruh bidang & sekretariat', actionLabel: 'Reviu', actionColor: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' },
     'dashboard:view': { title: 'Akses Dashboard Analitik', desc: 'Melihat ringkasan eksekutif, grafik tren, dan matriks OPD', actionLabel: 'Akses', actionColor: 'bg-primary/10 text-primary' },
 
     // Evaluasi
@@ -221,6 +228,7 @@ const PERMISSION_INFO: Record<string, { title: string; desc: string; actionLabel
     // Notifikasi
     'notification:view': { title: 'Lihat Notifikasi Pengguna', desc: 'Menerima pesan notifikasi dan pengumuman aplikasi', actionLabel: 'Lihat', actionColor: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
     'notification:send': { title: 'Kirim Notifikasi / Pengumuman', desc: 'Mengirimkan pesan pengumuman resmi ke akun pengguna', actionLabel: 'Kirim', actionColor: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300' },
+    'notification:broadcast': { title: 'Broadcast / Notifikasi Terarah ke Bidang', desc: 'Mengirim notifikasi EWS ke seluruh Kepala Bidang atau bidang tertentu', actionLabel: 'Broadcast', actionColor: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300' },
 
     // Audit Log
     'audit_log:view': { title: 'Lihat Log Audit & Jejak Rekam', desc: 'Memeriksa rekam jejak aktivitas dan riwayat login pengguna', actionLabel: 'Audit', actionColor: 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-300' },

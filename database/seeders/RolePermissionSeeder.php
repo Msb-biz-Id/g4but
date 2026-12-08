@@ -65,6 +65,10 @@ class RolePermissionSeeder extends Seeder
         ['agreement', 'approve', 'planning'],
         ['action_plan', 'view', 'planning'],
         ['action_plan', 'manage', 'planning'],
+        ['dpa', 'view', 'planning'],
+        ['dpa', 'manage', 'planning'],
+        ['probis', 'view', 'planning'],
+        ['probis', 'manage', 'planning'],
         ['risk', 'view', 'planning'],
         ['risk', 'manage', 'planning'],
         ['planning', 'submit', 'planning'],
@@ -105,6 +109,9 @@ class RolePermissionSeeder extends Seeder
         ['report', 'export_pdf', 'reporting'],
         ['report', 'export_xlsx', 'reporting'],
         ['report', 'export_csv', 'reporting'],
+        ['unit_report', 'view', 'reporting'],
+        ['unit_report', 'manage', 'reporting'],
+        ['unit_report', 'review', 'reporting'],
 
         // Evaluation
         ['evaluation', 'view', 'evaluation'],
@@ -127,6 +134,7 @@ class RolePermissionSeeder extends Seeder
         // Notifications
         ['notification', 'view', 'communication'],
         ['notification', 'send', 'communication'],
+        ['notification', 'broadcast', 'communication'],
 
         // Audit Trail
         ['audit_log', 'view', 'audit'],
@@ -162,7 +170,7 @@ class RolePermissionSeeder extends Seeder
             'organization', 'organization_unit', 'planning_period', 'measurement_period',
             'indicator', 'unit', 'reference', 'import', 'migration',
             // Perencanaan Kinerja
-            'goal', 'objective', 'target', 'performance_node', 'agreement', 'action_plan', 'risk',
+            'goal', 'objective', 'target', 'performance_node', 'agreement', 'action_plan', 'dpa', 'probis', 'risk',
             'planning:submit', 'planning:review',
             // IKU OPD (Maker & Workflow)
             'iku:view', 'iku:create', 'iku:update', 'iku:submit', 'iku:review', 'iku:export', 'iku:import',
@@ -170,7 +178,7 @@ class RolePermissionSeeder extends Seeder
             'realization:view', 'realization:create', 'realization:update', 'realization:submit',
             'evidence:view', 'evidence:upload', 'evidence:download',
             // Pelaporan & Dashboard
-            'report', 'dashboard:view',
+            'report', 'unit_report', 'dashboard:view',
             // Evaluasi SAKIP & PKO per unit
             'evaluation:view', 'evaluation:manage', 'evaluation:score', 'evaluation:submit',
             'recommendation:view', 'recommendation:manage', 'followup:view', 'followup:manage',
@@ -185,7 +193,7 @@ class RolePermissionSeeder extends Seeder
             'measurement_period:view', 'indicator:view', 'unit:view', 'reference:view',
             // Pengesahan Perencanaan & Perjanjian Kinerja
             'goal:view', 'objective:view', 'target:view', 'performance_node:view',
-            'agreement:view', 'agreement:approve', 'action_plan:view', 'risk:view',
+            'agreement:view', 'agreement:approve', 'action_plan:view', 'dpa:view', 'probis:view', 'risk:view',
             'planning:view', 'planning:approve',
             // IKU (Pengesahan Final & Nonaktif)
             'iku:view', 'iku:finalize', 'iku:deactivate', 'iku:export',
@@ -193,11 +201,74 @@ class RolePermissionSeeder extends Seeder
             'realization:view', 'realization:approve', 'realization:reject', 'realization:revision',
             'evidence:view', 'evidence:download',
             // Pelaporan
-            'report:view', 'report:export_pdf', 'report:export_xlsx', 'report:export_csv',
+            'report:view', 'report:export_pdf', 'report:export_xlsx', 'report:export_csv', 'unit_report:view',
             // Pengesahan Hasil Evaluasi SAKIP & PKO
             'evaluation:view', 'recommendation:view', 'followup:view', 'followup:manage',
             // EWS, Notifikasi, Pusat Informasi, Audit Log
             'alert:view', 'alert:acknowledge', 'notification:view', 'knowledge:view', 'audit_log:view',
+        ],
+
+        RoleEnum::KasubbagProgram->value => [
+            'dashboard:view', 'ai:use',
+            // Read Master Data
+            'organization:view', 'organization_unit:view', 'planning_period:view', 'measurement_period:view',
+            'indicator:view', 'indicator:create', 'indicator:update', 'unit:view', 'reference:view',
+            // Perencanaan Kinerja Utama (Renstra, Renja, PK, Pohon Kinerja, Cascading, Risiko, Cross-cutting, IKU)
+            'goal:view', 'goal:manage', 'objective:view', 'objective:manage',
+            'target:view', 'target:manage', 'performance_node:view', 'performance_node:manage',
+            'agreement:view', 'agreement:manage', 'action_plan:view', 'dpa:view', 'probis:view',
+            'risk:view', 'risk:manage', 'planning:submit', 'planning:review',
+            // IKU Dinas (Full Pengelola)
+            'iku:view', 'iku:create', 'iku:update', 'iku:submit', 'iku:review', 'iku:export', 'iku:import',
+            // Pengukuran & Review Realisasi
+            'realization:view', 'realization:create', 'realization:update', 'realization:submit', 'realization:approve',
+            'evidence:view', 'evidence:upload', 'evidence:download',
+            // Pelaporan LKIP Perangkat Daerah & Review Laporan Unit Kerja
+            'report:view', 'report:generate', 'report:export_pdf', 'report:export_xlsx', 'report:export_csv',
+            'unit_report:view', 'unit_report:manage', 'unit_report:review',
+            // Evaluasi SAKIP PD & PKO PD (Full Pengelola)
+            'evaluation:view', 'evaluation:manage', 'evaluation:score', 'evaluation:submit',
+            'recommendation:view', 'recommendation:manage', 'followup:view', 'followup:manage', 'followup:verify',
+            // EWS & Notifikasi Terarah / Broadcast ke Kepala Bidang
+            'alert:view', 'alert:acknowledge', 'alert:resolve',
+            'notification:view', 'notification:send', 'notification:broadcast',
+            'knowledge:view',
+        ],
+
+        RoleEnum::KasubbagKeuangan->value => [
+            'dashboard:view', 'ai:use',
+            // Read Master Data
+            'organization:view', 'organization_unit:view', 'planning_period:view', 'measurement_period:view',
+            'indicator:view', 'unit:view', 'reference:view',
+            // Perencanaan: Pengelola Spesifik DPA, View Lainnya
+            'goal:view', 'objective:view', 'target:view', 'performance_node:view',
+            'agreement:view', 'action_plan:view', 'dpa:view', 'dpa:manage', 'probis:view', 'risk:view',
+            'iku:view',
+            // Pengukuran & Monitoring Anggaran (View)
+            'realization:view', 'evidence:view', 'evidence:download',
+            // Pelaporan: View LKIP PD + CRUD Laporan Unit Kerja sendiri
+            'report:view', 'report:export_pdf', 'unit_report:view', 'unit_report:manage',
+            // Evaluasi & EWS (View)
+            'evaluation:view', 'recommendation:view', 'followup:view',
+            'alert:view', 'alert:acknowledge', 'notification:view', 'knowledge:view',
+        ],
+
+        RoleEnum::KasubbagUmum->value => [
+            'dashboard:view', 'ai:use',
+            // Read Master Data
+            'organization:view', 'organization_unit:view', 'planning_period:view', 'measurement_period:view',
+            'indicator:view', 'unit:view', 'reference:view',
+            // Perencanaan: Pengelola Spesifik Proses Bisnis (Probis), View Lainnya
+            'goal:view', 'objective:view', 'target:view', 'performance_node:view',
+            'agreement:view', 'action_plan:view', 'dpa:view', 'probis:view', 'probis:manage', 'risk:view',
+            'iku:view',
+            // Pengukuran (View)
+            'realization:view', 'evidence:view', 'evidence:download',
+            // Pelaporan: View LKIP PD + CRUD Laporan Unit Kerja sendiri
+            'report:view', 'report:export_pdf', 'unit_report:view', 'unit_report:manage',
+            // Evaluasi & EWS (View)
+            'evaluation:view', 'recommendation:view', 'followup:view',
+            'alert:view', 'alert:acknowledge', 'notification:view', 'knowledge:view',
         ],
 
         RoleEnum::AdminSekretariat->value => [
@@ -208,14 +279,15 @@ class RolePermissionSeeder extends Seeder
             'goal:view', 'goal:manage', 'objective:view', 'objective:manage',
             'target:view', 'target:manage', 'performance_node:view', 'performance_node:manage',
             'agreement:view', 'agreement:manage', 'action_plan:view', 'action_plan:manage',
-            'risk:view', 'risk:manage', 'planning:submit',
+            'dpa:view', 'probis:view', 'risk:view', 'risk:manage', 'planning:submit',
             // IKU Unit (Maker)
             'iku:view', 'iku:create', 'iku:update', 'iku:submit', 'iku:export', 'iku:import',
             // Pengukuran & Realisasi (Maker)
             'realization:view', 'realization:create', 'realization:update', 'realization:submit',
             'evidence:view', 'evidence:upload', 'evidence:download',
-            // Pelaporan LKIP Unit
+            // Pelaporan LKIP & Laporan Unit Kerja
             'report:view', 'report:generate', 'report:export_pdf', 'report:export_xlsx',
+            'unit_report:view', 'unit_report:manage',
             'dashboard:view',
             // Evaluasi SAKIP/PKO Unit
             'evaluation:view', 'evaluation:manage', 'evaluation:score',
@@ -230,17 +302,20 @@ class RolePermissionSeeder extends Seeder
             // Read Master Data
             'organization:view', 'organization_unit:view', 'planning_period:view', 'measurement_period:view',
             'indicator:view', 'unit:view', 'reference:view',
-            // Review & Pengesahan Unit Sekretariat (Checker)
+            // Perencanaan Sekretariat (Input Rencana Aksi + Review)
             'goal:view', 'objective:view', 'target:view', 'performance_node:view',
-            'agreement:view', 'agreement:approve', 'action_plan:view', 'risk:view',
+            'agreement:view', 'agreement:approve', 'action_plan:view', 'action_plan:manage',
+            'dpa:view', 'probis:view', 'risk:view',
             'planning:view', 'planning:review',
             // IKU Review Unit
             'iku:view', 'iku:review', 'iku:export',
-            // Pengukuran & Realisasi (Checker)
-            'realization:view', 'realization:approve', 'realization:reject', 'realization:revision',
-            'evidence:view', 'evidence:download',
-            // Pelaporan LKIP
+            // Pengukuran & Realisasi IKU PUPR (Input + Checker Sekretariat)
+            'realization:view', 'realization:create', 'realization:update', 'realization:submit',
+            'realization:approve', 'realization:reject', 'realization:revision',
+            'evidence:view', 'evidence:upload', 'evidence:download',
+            // Pelaporan LKIP & Laporan Kinerja Unit Kerja (Sekretariat)
             'report:view', 'report:export_pdf', 'report:export_xlsx',
+            'unit_report:view', 'unit_report:manage',
             // Evaluasi SAKIP/PKO Unit (Review/Verify)
             'evaluation:view', 'recommendation:view', 'followup:view', 'followup:verify', 'followup:manage',
             // EWS, Notifikasi, Knowledge
@@ -255,14 +330,15 @@ class RolePermissionSeeder extends Seeder
             'goal:view', 'goal:manage', 'objective:view', 'objective:manage',
             'target:view', 'target:manage', 'performance_node:view', 'performance_node:manage',
             'agreement:view', 'agreement:manage', 'action_plan:view', 'action_plan:manage',
-            'risk:view', 'risk:manage', 'planning:submit',
+            'dpa:view', 'probis:view', 'risk:view', 'risk:manage', 'planning:submit',
             // IKU Unit (Maker)
             'iku:view', 'iku:create', 'iku:update', 'iku:submit', 'iku:export', 'iku:import',
             // Pengukuran & Realisasi (Maker)
             'realization:view', 'realization:create', 'realization:update', 'realization:submit',
             'evidence:view', 'evidence:upload', 'evidence:download',
-            // Pelaporan LKIP Unit
+            // Pelaporan LKIP & Laporan Unit Kerja
             'report:view', 'report:generate', 'report:export_pdf', 'report:export_xlsx',
+            'unit_report:view', 'unit_report:manage',
             'dashboard:view',
             // Usulan PKO / Evaluasi Unit
             'evaluation:view', 'evaluation:manage', 'evaluation:score',
@@ -277,17 +353,20 @@ class RolePermissionSeeder extends Seeder
             // Read Master Data
             'organization:view', 'organization_unit:view', 'planning_period:view', 'measurement_period:view',
             'indicator:view', 'unit:view', 'reference:view',
-            // Review & Pengesahan Unit Bidang (Checker)
+            // Perencanaan Bidang: Input Rencana Aksi + Review
             'goal:view', 'objective:view', 'target:view', 'performance_node:view',
-            'agreement:view', 'agreement:approve', 'action_plan:view', 'risk:view',
+            'agreement:view', 'agreement:approve', 'action_plan:view', 'action_plan:manage',
+            'dpa:view', 'probis:view', 'risk:view',
             'planning:view', 'planning:review',
             // IKU Review Unit
             'iku:view', 'iku:review', 'iku:export',
-            // Pengukuran & Realisasi (Checker)
-            'realization:view', 'realization:approve', 'realization:reject', 'realization:revision',
-            'evidence:view', 'evidence:download',
-            // Pelaporan LKIP
+            // Pengukuran & Realisasi IKU PUPR (Input Bidang + Checker)
+            'realization:view', 'realization:create', 'realization:update', 'realization:submit',
+            'realization:approve', 'realization:reject', 'realization:revision',
+            'evidence:view', 'evidence:upload', 'evidence:download',
+            // Pelaporan LKIP & Laporan Kinerja Unit Kerja (Bidang)
             'report:view', 'report:export_pdf', 'report:export_xlsx',
+            'unit_report:view', 'unit_report:manage',
             // Evaluasi SAKIP/PKO Unit (Review/Verify)
             'evaluation:view', 'recommendation:view', 'followup:view', 'followup:verify', 'followup:manage',
             // EWS, Notifikasi, Knowledge

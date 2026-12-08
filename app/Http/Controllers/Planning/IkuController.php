@@ -54,7 +54,7 @@ class IkuController extends Controller
         }
 
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
         $isAdminOpd = ! $isOpdAdmin;
         $userOpdId = $user->organization?->id ?? ($accessibleOrgIds[0] ?? null);
@@ -109,7 +109,7 @@ class IkuController extends Controller
     public function create(Request $request): Response
     {
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
         $isAdminOpd = ! $isOpdAdmin;
         $userOpdId = $user->organization?->id ?? ($accessibleOrgIds[0] ?? null);
@@ -140,7 +140,7 @@ class IkuController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
         $userOpdId = $user->organization_id ?? $user->organization?->id;
 
@@ -203,7 +203,7 @@ class IkuController extends Controller
             'ikuHistories.user:id,name',
         ]);
 
-        $canVerify = $user ? ($user->isSuperAdmin() || $user->isOpdAdmin() || $user->hasRole('Kepala OPD')) : false;
+        $canVerify = $user ? ($user->isSuperAdmin() || $user->isOpdAdmin() || $user->hasRole('Kepala OPD') || $user->isKasubbagProgram()) : false;
 
         return Inertia::render('Planning/Iku/Show', [
             'iku' => $iku,
@@ -220,7 +220,7 @@ class IkuController extends Controller
         $this->authorize('update', $iku);
 
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
         $isAdminOpd = ! $isOpdAdmin;
         $userOpdId = $user->organization?->id ?? ($accessibleOrgIds[0] ?? null);
@@ -258,7 +258,7 @@ class IkuController extends Controller
         $this->authorize('update', $iku);
 
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $userOpdId = $user->organization_id ?? $user->organization?->id;
 
         if ($request->input('level') === 'perangkat_daerah') {
@@ -390,7 +390,7 @@ class IkuController extends Controller
     public function exportExcel(Request $request): StreamedResponse
     {
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
 
         $defaultYear = (int) (
@@ -478,7 +478,7 @@ class IkuController extends Controller
         $activeYear = $request->integer('active_year') ?: $defaultYear;
 
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
 
         $ikus = Indicator::query()

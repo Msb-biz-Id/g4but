@@ -9,6 +9,9 @@ enum Role: string
     case KepalaOpd = 'Kepala OPD';
     case AdminSekretariat = 'Admin Sekretariat';
     case KepalaSekretariat = 'Kepala Sekretariat';
+    case KasubbagProgram = 'Kasubbag Program';
+    case KasubbagKeuangan = 'Kasubbag Keuangan';
+    case KasubbagUmum = 'Kasubbag Umum dan Kepegawaian';
     case AdminBidang = 'Admin Bidang';
     case KepalaBidang = 'Kepala Bidang';
 
@@ -30,6 +33,8 @@ enum Role: string
         return [
             self::AdminSekretariat->value,
             self::KepalaSekretariat->value,
+            self::KasubbagKeuangan->value,
+            self::KasubbagUmum->value,
             self::AdminBidang->value,
             self::KepalaBidang->value,
         ];
@@ -59,6 +64,7 @@ enum Role: string
         return [
             self::SuperAdmin->value,
             self::AdminOpd->value,
+            self::KasubbagProgram->value,
             self::AdminSekretariat->value,
             self::AdminBidang->value,
         ];

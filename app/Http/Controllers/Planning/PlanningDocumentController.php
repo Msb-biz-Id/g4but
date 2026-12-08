@@ -122,13 +122,48 @@ class PlanningDocumentController extends Controller
         ]);
     }
 
+    private function authorizeDocumentType(\App\Models\User $user, string $type): void
+    {
+        if ($user->isOpdAdmin()) {
+            return;
+        }
+
+        $allowed = match ($type) {
+            'dpa' => $user->hasPermission('dpa:manage'),
+            'proses_bisnis' => $user->hasPermission('probis:manage'),
+            'rencana_aksi' => $user->hasPermission('action_plan:manage'),
+            default => $user->hasPermission('goal:manage'),
+        };
+
+        if (! $allowed) {
+            $label = self::TYPE_LABELS[$type] ?? $type;
+            abort(403, "Anda tidak memiliki kewenangan mengelola dokumen {$label}.");
+        }
+    }
+
+    private function canManageDocumentOrganization(\App\Models\User $user, string $type, int $organizationId): bool
+    {
+        if ($this->authorization->canAccessOrganization($user, $organizationId)) {
+            return true;
+        }
+
+        // Kasubbag Keuangan (DPA) & Kasubbag Umum (Probis) boleh mengelola dokumen tingkat OPD Induk
+        if (($type === 'dpa' && $user->hasPermission('dpa:manage'))
+            || ($type === 'proses_bisnis' && $user->hasPermission('probis:manage'))) {
+            return Organization::where('id', $organizationId)->where('type', 'opd')->exists();
+        }
+
+        return false;
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $this->authorize('manage-planning-docs');
 
         $validated = $this->validateDocument($request);
+        $this->authorizeDocumentType($request->user(), $validated['type']);
 
-        if (! $this->authorization->canAccessOrganization($request->user(), (int) $validated['organization_id'])) {
+        if (! $this->canManageDocumentOrganization($request->user(), $validated['type'], (int) $validated['organization_id'])) {
             abort(403, 'Di luar lingkup organisasi Anda.');
         }
 
@@ -169,8 +204,9 @@ class PlanningDocumentController extends Controller
     public function update(Request $request, PlanningDocument $document): RedirectResponse
     {
         $this->authorize('manage-planning-docs');
+        $this->authorizeDocumentType($request->user(), $document->type);
 
-        if (! $this->authorization->canAccessOrganization($request->user(), (int) $document->organization_id)) {
+        if (! $this->canManageDocumentOrganization($request->user(), $document->type, (int) $document->organization_id)) {
             abort(403, 'Di luar lingkup organisasi Anda.');
         }
 
@@ -179,8 +215,9 @@ class PlanningDocumentController extends Controller
         }
 
         $validated = $this->validateDocument($request, $document->id);
+        $this->authorizeDocumentType($request->user(), $validated['type']);
 
-        if (! $this->authorization->canAccessOrganization($request->user(), (int) $validated['organization_id'])) {
+        if (! $this->canManageDocumentOrganization($request->user(), $validated['type'], (int) $validated['organization_id'])) {
             abort(403, 'Di luar lingkup organisasi Anda.');
         }
 
@@ -257,6 +294,7 @@ class PlanningDocumentController extends Controller
     public function destroy(PlanningDocument $document): RedirectResponse
     {
         $this->authorize('manage-planning-docs');
+        $this->authorizeDocumentType(request()->user(), $document->type);
 
         if (! $this->authorization->canAccessOrganization(request()->user(), (int) $document->organization_id)) {
             abort(403, 'Di luar lingkup organisasi Anda.');

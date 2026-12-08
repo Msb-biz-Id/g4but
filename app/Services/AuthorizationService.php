@@ -67,9 +67,12 @@ class AuthorizationService
         Gate::define('view-dashboard', fn (User $user) => $user->hasPermission('dashboard:view'));
         Gate::define('view-analytics', fn (User $user) => $user->hasPermission('report:view'));
 
-        // Reports (LKIP)
-        Gate::define('view-reports', fn (User $user) => $user->hasPermission('report:view'));
+        // Reports (LKIP) & Unit Work Reports
+        Gate::define('view-reports', fn (User $user) => $user->hasPermission('report:view') || $user->hasPermission('unit_report:view'));
         Gate::define('generate-reports', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('report:generate'));
+        Gate::define('view-unit-reports', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('unit_report:view') || $user->hasPermission('report:view'));
+        Gate::define('manage-unit-reports', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('unit_report:manage') || $user->hasPermission('unit_report:review'));
+        Gate::define('review-unit-reports', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('unit_report:review') || $user->isKasubbagProgram());
 
         // Evaluation (SAKIP / PKO)
         Gate::define('view-evaluations', fn (User $user) => $user->hasPermission('evaluation:view'));
@@ -83,7 +86,8 @@ class AuthorizationService
         Gate::define('view-alert-rules', fn (User $user) => $user->hasPermission('alert_rule:view'));
         Gate::define('manage-alert-rules', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('alert_rule:manage'));
         Gate::define('view-notifications', fn (User $user) => $user->hasPermission('notification:view'));
-        Gate::define('send-notifications', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('notification:send'));
+        Gate::define('send-notifications', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('notification:send') || $user->hasPermission('notification:broadcast'));
+        Gate::define('broadcast-notifications', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('notification:broadcast') || $user->isKasubbagProgram());
 
         // Imports & Migrations
         Gate::define('run-imports', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('import:run'));
@@ -138,9 +142,12 @@ class AuthorizationService
         Gate::define('export-audit-logs', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('audit_log:view'));
         Gate::define('audit_log:view', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('audit_log:view'));
 
-        // Planning Documents
-        Gate::define('view-planning-docs', fn (User $user) => $user->hasPermission('goal:view'));
-        Gate::define('manage-planning-docs', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('goal:manage'));
+        // Planning Documents (termasuk granular DPA, Probis, Rencana Aksi)
+        Gate::define('view-planning-docs', fn (User $user) => $user->hasPermission('goal:view') || $user->hasPermission('dpa:view') || $user->hasPermission('probis:view') || $user->hasPermission('action_plan:view'));
+        Gate::define('manage-planning-docs', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('goal:manage') || $user->hasPermission('dpa:manage') || $user->hasPermission('probis:manage') || $user->hasPermission('action_plan:manage'));
+        Gate::define('manage-dpa', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('dpa:manage'));
+        Gate::define('manage-probis', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('probis:manage'));
+        Gate::define('manage-action-plans', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('action_plan:manage'));
         Gate::define('approve-planning-docs', fn (User $user) => $user->isLeadership() || $user->isOpdAdmin() || $user->hasPermission('planning:approve'));
         Gate::define('reject-planning-docs', fn (User $user) => $user->isLeadership() || $user->isOpdAdmin() || $user->hasPermission('planning:approve'));
         Gate::define('lock-planning-docs', fn (User $user) => $user->isLeadership() || $user->isOpdAdmin() || $user->hasPermission('planning:approve'));
@@ -171,7 +178,7 @@ class AuthorizationService
             return [];
         }
 
-        if ($this->isOpdAdmin($user) || $user->hasRole('Kepala OPD')) {
+        if ($this->isOpdAdmin($user) || $user->hasRole('Kepala OPD') || $user->isKasubbagProgram()) {
             return Organization::query()->pluck('id')->map(fn ($id) => (int) $id)->all();
         }
 

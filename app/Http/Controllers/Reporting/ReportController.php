@@ -116,13 +116,11 @@ class ReportController extends Controller
         ];
 
         $user = $request->user();
-        $isOpdAdmin = $this->authorization->isOpdAdmin($user);
+        $isOpdAdmin = $this->authorization->isOpdAdmin($user) || $user->isKasubbagProgram();
         $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
         $canUpload = $isOpdAdmin
             || $user->hasPermission('report:generate')
-            || $user->hasPermission('planning:submit')
-            || $user->can('generate-reports')
-            || $user->can('report:generate');
+            || $user->can('generate-reports');
 
         return Inertia::render('Reports/Index', [
             'selected_year' => $selectedYear,
@@ -139,7 +137,7 @@ class ReportController extends Controller
 
     public function upload(Request $request): RedirectResponse
     {
-        $this->authorize('view-reports');
+        $this->authorize('generate-reports');
 
         $validated = $request->validate([
             'target_type' => ['nullable', 'string', 'in:opd,unit,sekretariat,bidang'],

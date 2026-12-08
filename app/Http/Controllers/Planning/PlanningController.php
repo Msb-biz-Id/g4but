@@ -65,16 +65,79 @@ class PlanningController extends Controller
         return Inertia::render('Planning/Index', compact('stats', 'recentDocuments', 'recentRisks'));
     }
 
+    /**
+     * Daftar tipe dokumen perencanaan yang boleh dikelola (CRUD/Upload) oleh pengguna.
+     *
+     * @return list<string>
+     */
+    private function manageableDocumentTypes(\App\Models\User $user): array
+    {
+        if ($user->isOpdAdmin()) {
+            return [
+                'renstra', 'renja', 'perjanjian_kinerja', 'pk',
+                'dpa', 'rencana_aksi', 'pohon_kinerja', 'cascading',
+                'proses_bisnis', 'manajemen_risiko', 'crosscutting',
+                'iku', 'pedoman_teknis',
+            ];
+        }
+
+        $types = [];
+        if ($user->hasPermission('goal:manage')) {
+            $types = array_merge($types, [
+                'renstra', 'renja', 'perjanjian_kinerja', 'pk',
+                'pohon_kinerja', 'cascading', 'manajemen_risiko',
+                'crosscutting', 'iku', 'pedoman_teknis',
+            ]);
+        }
+        if ($user->hasPermission('dpa:manage')) {
+            $types[] = 'dpa';
+        }
+        if ($user->hasPermission('probis:manage')) {
+            $types[] = 'proses_bisnis';
+        }
+        if ($user->hasPermission('action_plan:manage')) {
+            $types[] = 'rencana_aksi';
+        }
+
+        return array_values(array_unique($types));
+    }
+
+    private function authorizeDocumentType(\App\Models\User $user, string $type): void
+    {
+        if (! in_array($type, $this->manageableDocumentTypes($user), true)) {
+            abort(403, "Anda tidak memiliki kewenangan mengelola dokumen tipe '{$type}'.");
+        }
+    }
+
+    private function canManageDocumentOrg(\App\Models\User $user, string $type, int $organizationId): bool
+    {
+        if ($this->authorization->canAccessOrganization($user, $organizationId)) {
+            return true;
+        }
+
+        if (($type === 'dpa' && $user->hasPermission('dpa:manage'))
+            || ($type === 'proses_bisnis' && $user->hasPermission('probis:manage'))) {
+            return Organization::where('id', $organizationId)->where('type', 'opd')->exists();
+        }
+
+        return false;
+    }
+
     public function documents(Request $request): Response
     {
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
+        $manageableTypes = $this->manageableDocumentTypes($user);
+
+        // Semua unit dapat melihat dokumen tingkat OPD Induk (Renstra, DPA, Probis, dll.)
+        $opdIndukIds = Organization::where('type', 'opd')->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $viewableOrgIds = array_values(array_unique(array_merge($accessibleOrgIds, $opdIndukIds)));
 
         $query = PlanningDocument::with(['organization', 'performancePeriod'])->latest();
 
         if (! $isOpdAdmin) {
-            $query->whereIn('organization_id', $accessibleOrgIds);
+            $query->whereIn('organization_id', $viewableOrgIds);
         }
 
         if ($request->type) {
@@ -102,8 +165,11 @@ class PlanningController extends Controller
         }
 
         $documents = $query->paginate($request->integer('per_page', 25))->withQueryString();
+        $selectableOrgIds = ($user->hasPermission('dpa:manage') || $user->hasPermission('probis:manage'))
+            ? $viewableOrgIds
+            : $accessibleOrgIds;
         $organizations = Organization::query()
-            ->when(! $isOpdAdmin, fn ($q) => $q->whereIn('id', $accessibleOrgIds))
+            ->when(! $isOpdAdmin, fn ($q) => $q->whereIn('id', $selectableOrgIds))
             ->orderBy('name')
             ->get(['id', 'code', 'name', 'short_name']);
         $periods = PerformancePeriod::orderByDesc('year')->get(['id', 'year']);
@@ -134,7 +200,7 @@ class PlanningController extends Controller
             || $user->hasPermission('agreement:approve');
 
         return Inertia::render('Planning/Documents', compact(
-            'documents', 'organizations', 'periods', 'documentTypes', 'filters', 'canApprove', 'canLock'
+            'documents', 'organizations', 'periods', 'documentTypes', 'manageableTypes', 'filters', 'canApprove', 'canLock'
         ));
     }
 
@@ -156,7 +222,9 @@ class PlanningController extends Controller
             'document_year.regex' => 'Format tahun tidak valid. Gunakan angka tahun (cth: 2025) atau rentang tahun tanpa spasi (cth: 2025-2029).',
         ]);
 
-        $this->authorization->canAccessOrganization($request->user(), (int) $data['organization_id'])
+        $this->authorizeDocumentType($request->user(), $data['type']);
+
+        $this->canManageDocumentOrg($request->user(), $data['type'], (int) $data['organization_id'])
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
 
         $docYear = trim((string) ($data['document_year'] ?? ''));
@@ -246,9 +314,12 @@ class PlanningController extends Controller
             'document_year.regex' => 'Format tahun tidak valid. Gunakan angka tahun (cth: 2025) atau rentang tahun tanpa spasi (cth: 2025-2029).',
         ]);
 
-        $this->authorization->canAccessOrganization($request->user(), (int) $document->organization_id)
+        $this->authorizeDocumentType($request->user(), $document->type);
+        $this->authorizeDocumentType($request->user(), $data['type']);
+
+        $this->canManageDocumentOrg($request->user(), $document->type, (int) $document->organization_id)
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
-        $this->authorization->canAccessOrganization($request->user(), (int) $data['organization_id'])
+        $this->canManageDocumentOrg($request->user(), $data['type'], (int) $data['organization_id'])
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
 
         $docYear = trim((string) ($data['document_year'] ?? ''));
@@ -322,7 +393,8 @@ class PlanningController extends Controller
     public function uploadDocument(Request $request, PlanningDocument $document): RedirectResponse
     {
         $document->ensureNotLocked();
-        $this->authorization->canAccessOrganization($request->user(), (int) $document->organization_id)
+        $this->authorizeDocumentType($request->user(), $document->type);
+        $this->canManageDocumentOrg($request->user(), $document->type, (int) $document->organization_id)
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
 
         $request->validate(['file' => 'required|file|mimes:pdf|max:20480']);
@@ -545,7 +617,8 @@ class PlanningController extends Controller
     public function destroyDocument(PlanningDocument $document): RedirectResponse
     {
         $document->ensureNotLocked();
-        $this->authorization->canAccessOrganization(Auth::user(), (int) $document->organization_id)
+        $this->authorizeDocumentType(Auth::user(), $document->type);
+        $this->canManageDocumentOrg(Auth::user(), $document->type, (int) $document->organization_id)
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
 
         $oldPath = $document->file_path;
@@ -892,13 +965,17 @@ class PlanningController extends Controller
             'done' => 'Selesai',
         ];
 
+        $canManage = $user->can('manage-action-plans');
+
         return Inertia::render('Planning/ActionPlans', compact(
-            'plans', 'organizations', 'periods', 'indicators', 'filters', 'statuses'
+            'plans', 'organizations', 'periods', 'indicators', 'filters', 'statuses', 'canManage'
         ));
     }
 
     public function storeActionPlan(Request $request): RedirectResponse
     {
+        $this->authorize('manage-action-plans');
+
         $data = $request->validate([
             'organization_id' => 'required|exists:organizations,id',
             'performance_period_id' => 'required|exists:performance_periods,id',
@@ -928,6 +1005,8 @@ class PlanningController extends Controller
 
     public function updateActionPlan(Request $request, ActionPlan $plan): RedirectResponse
     {
+        $this->authorize('manage-action-plans');
+
         $this->authorization->canAccessOrganization($request->user(), (int) $plan->organization_id)
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
 
@@ -960,6 +1039,8 @@ class PlanningController extends Controller
 
     public function advanceActionPlan(Request $request, ActionPlan $plan): RedirectResponse
     {
+        $this->authorize('manage-action-plans');
+
         $this->authorization->canAccessOrganization(Auth::user(), (int) $plan->organization_id)
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
 
@@ -978,6 +1059,8 @@ class PlanningController extends Controller
 
     public function destroyActionPlan(ActionPlan $plan): RedirectResponse
     {
+        $this->authorize('manage-action-plans');
+
         $this->authorization->canAccessOrganization(Auth::user(), (int) $plan->organization_id)
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
 

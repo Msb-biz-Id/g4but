@@ -25,9 +25,116 @@ class RoleController extends Controller
             ->orderBy('name')
             ->get();
 
+        $permissions = Permission::query()
+            ->orderBy('module')
+            ->orderBy('resource')
+            ->orderBy('action')
+            ->get();
+
+        $modules = $permissions->pluck('module')->unique()->values()->all();
+
         return Inertia::render('Roles/Index', [
             'roles' => $roles,
+            'permissions' => $permissions,
+            'modules' => $modules,
         ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $this->authorize('manage-roles');
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100', Rule::unique('roles', 'name')->whereNull('deleted_at')],
+            'description' => ['nullable', 'string', 'max:255'],
+        ], [
+            'name.required' => 'Nama peran wajib diisi.',
+            'name.unique' => 'Nama peran ini sudah terdaftar.',
+        ]);
+
+        $role = Role::create([
+            'name' => trim($validated['name']),
+            'description' => $validated['description'] ?? null,
+        ]);
+
+        $this->audit->log('create', 'role', $role->id);
+
+        return redirect()->route('roles.edit', $role->id)
+            ->with('success', "Peran '{$role->name}' berhasil ditambahkan. Silakan atur matriks hak aksesnya.");
+    }
+
+    public function destroy(Role $role): RedirectResponse
+    {
+        $this->authorize('manage-roles');
+
+        if ($role->name === 'Super Admin') {
+            return back()->with('error', 'Peran Super Admin bersifat permanen dan tidak dapat dihapus.');
+        }
+
+        if ($role->users()->exists()) {
+            return back()->with('error', "Peran '{$role->name}' masih digunakan oleh akun pengguna aktif.");
+        }
+
+        $roleName = $role->name;
+        $role->permissions()->detach();
+        $role->delete();
+
+        $this->audit->log('delete', 'role', $role->id);
+
+        return back()->with('success', "Peran '{$roleName}' berhasil dihapus.");
+    }
+
+    public function storePermission(Request $request): RedirectResponse
+    {
+        $this->authorize('manage-roles');
+
+        $validated = $request->validate([
+            'module' => ['required', 'string', 'max:60', 'regex:/^[a-z0-9_]+$/'],
+            'resource' => ['required', 'string', 'max:60', 'regex:/^[a-z0-9_]+$/'],
+            'action' => ['required', 'string', 'max:60', 'regex:/^[a-z0-9_]+$/'],
+            'description' => ['nullable', 'string', 'max:255'],
+        ], [
+            'module.regex' => 'Kode modul hanya boleh huruf kecil, angka, dan underscore (_).',
+            'resource.regex' => 'Kode resource hanya boleh huruf kecil, angka, dan underscore (_).',
+            'action.regex' => 'Kode aksi hanya boleh huruf kecil, angka, dan underscore (_).',
+        ]);
+
+        $name = "{$validated['resource']}:{$validated['action']}";
+        if (Permission::where('name', $name)->exists()) {
+            return back()->withErrors(['resource' => "Izin akses '{$name}' sudah terdaftar."]);
+        }
+
+        $permission = Permission::create([
+            'name' => $name,
+            'module' => $validated['module'],
+            'resource' => $validated['resource'],
+            'action' => $validated['action'],
+            'description' => $validated['description'] ?? null,
+        ]);
+
+        // Otomatis berikan ke Super Admin
+        $superAdmin = Role::where('name', 'Super Admin')->first();
+        if ($superAdmin) {
+            $superAdmin->permissions()->syncWithoutDetaching([$permission->id]);
+        }
+
+        $this->audit->log('create', 'permission', $permission->id);
+
+        return back()->with('success', "Izin akses '{$name}' pada modul '{$validated['module']}' berhasil ditambahkan.");
+    }
+
+    public function destroyPermission(Permission $permission): RedirectResponse
+    {
+        $this->authorize('manage-roles');
+
+        $name = $permission->name;
+        $permission->roles()->detach();
+        $permission->users()->detach();
+        $permission->delete();
+
+        $this->audit->log('delete', 'permission', $permission->id);
+
+        return back()->with('success', "Izin akses '{$name}' berhasil dihapus.");
     }
 
     public function edit(Role $role): Response

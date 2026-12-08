@@ -80,9 +80,10 @@ interface ActionPlansProps {
  indicators: Indicator[];
  filters: { organization?: string; period?: string; status?: string; per_page?: string | number };
  statuses: Record<string, string>;
+ canManage?: boolean;
 }
 
-export default function ActionPlans({ plans, organizations, periods, indicators, filters, statuses }: ActionPlansProps) {
+export default function ActionPlans({ plans, organizations, periods, indicators, filters, statuses, canManage = false }: ActionPlansProps) {
  const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
  const [isProgressModalOpen, setIsProgressModalOpen] = useState(false);
  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -210,11 +211,11 @@ export default function ActionPlans({ plans, organizations, periods, indicators,
                             { label: 'Perencanaan' },
                             { label: 'Rencana Aksi' },
                         ]}
-                        actions={(
+                        actions={canManage ? (
                             <Button onClick={openCreateModal} className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm w-full sm:w-auto justify-center">
                                 <Plus className="mr-2 h-4 w-4" /> Tambah Rencana Aksi
                             </Button>
-                        )}
+                        ) : undefined}
                     />
 
                     {/* Filter Card */}
@@ -321,6 +322,7 @@ export default function ActionPlans({ plans, organizations, periods, indicators,
  </Badge>
  </TableCell>
  <TableCell className="text-right">
+ {canManage ? (
  <div className="flex justify-end gap-2">
  <Button variant="outline" size="icon" onClick={() => openProgressModal(plan)}>
  <TrendingUp className="h-4 w-4" />
@@ -332,6 +334,9 @@ export default function ActionPlans({ plans, organizations, periods, indicators,
  <Trash2 className="h-4 w-4" />
  </Button>
  </div>
+ ) : (
+ <span className="text-xs text-muted-foreground">View only</span>
+ )}
  </TableCell>
  </TableRow>
  ))

@@ -73,6 +73,7 @@ interface DocumentsProps extends PageProps {
  organizations: Organization[];
  periods: Period[];
  documentTypes: Record<string, string>;
+ manageableTypes?: string[];
  filters: { type?: string; status?: string; organization?: string; period?: string; per_page?: string | number };
  canApprove: boolean;
  canLock: boolean;
@@ -97,10 +98,13 @@ export default function Documents({
  organizations,
  periods,
  documentTypes,
+ manageableTypes = [],
  filters,
  canApprove,
  canLock,
 }: DocumentsProps) {
+ const canManageType = (type: string) => manageableTypes.includes(type);
+ const canCreateAny = manageableTypes.length > 0;
  const [isFormOpen, setIsFormOpen] = useState(false);
  const [editingId, setEditingId] = useState<number | null>(null);
  const [editingDoc, setEditingDoc] = useState<PlanningDocument | null>(null);
@@ -293,12 +297,12 @@ export default function Documents({
             { label: 'Perencanaan' },
             { label: 'Dokumen Perencanaan' },
         ]}
-        action={(
+        action={canCreateAny ? (
             <Button onClick={openCreate} className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm w-full sm:w-auto shrink-0 justify-center">
                 <Plus className="mr-2 size-4" />
                 Tambah Dokumen
             </Button>
-        )}
+        ) : undefined}
     />
 
     <Card className="border border-border/80 shadow-sm bg-card rounded-xl">
@@ -451,7 +455,7 @@ export default function Documents({
  </DropdownMenuItem>
  </>
  )}
- {!doc.is_locked && (
+ {!doc.is_locked && canManageType(doc.type) && (
  <>
  <DropdownMenuItem onClick={() => openUpload(doc)} className="cursor-pointer">
  <Upload className="mr-2 size-4" />
@@ -485,6 +489,18 @@ export default function Documents({
  <span>Hapus</span>
  </DropdownMenuItem>
  </>
+ )}
+ {!doc.is_locked && !canManageType(doc.type) && canApprove && (doc.status === 'review' || doc.status === 'draft') && (
+ <DropdownMenuItem onClick={() => handleAction(doc.id, 'approve')} className="cursor-pointer text-green-600 focus:text-green-600">
+ <CheckCircle2 className="mr-2 size-4 text-success" />
+ <span>Setujui</span>
+ </DropdownMenuItem>
+ )}
+ {!doc.is_locked && !canManageType(doc.type) && canLock && doc.status === 'approved' && (
+ <DropdownMenuItem onClick={() => handleAction(doc.id, 'lock')} className="cursor-pointer text-amber-600 focus:text-amber-600">
+ <LockKeyhole className="mr-2 size-4 text-warning" />
+ <span>Kunci Dokumen</span>
+ </DropdownMenuItem>
  )}
  </DropdownMenuContent>
  </DropdownMenu>
@@ -590,7 +606,9 @@ export default function Documents({
  onChange={(e) => setData('type', e.target.value)}
  >
  <option value="">Pilih Jenis</option>
- {Object.entries(documentTypes).map(([key, value]) => (
+ {Object.entries(documentTypes)
+ .filter(([key]) => canManageType(key))
+ .map(([key, value]) => (
  <option key={key} value={key}>{value}</option>
  ))}
  </SelectNative>
