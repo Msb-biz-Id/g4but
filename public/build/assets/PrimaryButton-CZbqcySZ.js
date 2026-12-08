@@ -1,0 +1,1 @@
+import{j as n}from"./vendor-C0RXmqq2.js";import{B as s}from"./ui-components-sglGRP65.js";function a({className:t="",disabled:r,children:o,...m}){return n.jsx(s,{...m,className:t,disabled:r,children:o})}export{a as P};

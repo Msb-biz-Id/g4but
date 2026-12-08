@@ -269,7 +269,7 @@ class UnitWorkReportController extends Controller
             abort(404, 'Foto dokumentasi tidak ditemukan.');
         }
 
-        return response()->file(Storage::disk('public')->path($attachment->file_path), [
+        return Storage::disk('public')->response($attachment->file_path, $attachment->file_name, [
             'Content-Type' => $attachment->file_type ?: 'image/jpeg',
             'Cache-Control' => 'private, max-age=3600',
         ]);
@@ -287,9 +287,10 @@ class UnitWorkReportController extends Controller
             abort(404, 'Dokumen lampiran tidak ditemukan.');
         }
 
-        return response()->file(Storage::disk('public')->path($unitWorkReport->document_path), [
-            'Content-Disposition' => 'inline; filename="'.($unitWorkReport->document_name ?: basename($unitWorkReport->document_path)).'"',
-        ]);
+        return Storage::disk('public')->response(
+            $unitWorkReport->document_path,
+            $unitWorkReport->document_name ?: basename($unitWorkReport->document_path)
+        );
     }
 
     public function destroyAttachment(UnitWorkReportAttachment $attachment): RedirectResponse

@@ -836,19 +836,20 @@ class PerformanceMeasurementController extends Controller
     {
         $user = $request->user();
         $canManageAllOpd = $this->canManageAllOpd($user);
+        $canViewAllUnits = $canManageAllOpd || $user->hasRole('Kepala OPD') || $user->hasRole('Kasubbag Keuangan');
         $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
 
         $organizations = Organization::query()
             ->whereIn('type', ['opd', 'sekretariat', 'bidang'])
             ->where('is_active', true)
-            ->when(! $canManageAllOpd, fn ($q) => $q->whereIn('id', $accessibleOrgIds))
+            ->when(! $canViewAllUnits, fn ($q) => $q->whereIn('id', $accessibleOrgIds))
             ->orderByRaw("CASE type WHEN 'opd' THEN 1 WHEN 'sekretariat' THEN 2 WHEN 'bidang' THEN 3 ELSE 4 END")
             ->orderBy('name')
             ->get(['id', 'code', 'name', 'type']);
 
         $selectedOrgId = $this->parseIntegerInput($request, 'organization_id', $organizations->first()?->id ?? null);
 
-        if ($selectedOrgId && ! $canManageAllOpd && ! in_array($selectedOrgId, $accessibleOrgIds, true)) {
+        if ($selectedOrgId && ! $canViewAllUnits && ! in_array($selectedOrgId, $accessibleOrgIds, true)) {
             abort(403, 'Anda tidak memiliki hak akses untuk melihat data Perangkat Daerah ini.');
         }
 
@@ -1019,19 +1020,20 @@ class PerformanceMeasurementController extends Controller
     {
         $user = $request->user();
         $canManageAllOpd = $this->canManageAllOpd($user);
+        $canViewAllUnits = $canManageAllOpd || $user->hasRole('Kepala OPD') || $user->hasRole('Kasubbag Keuangan');
         $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
 
         $organizations = Organization::query()
             ->whereIn('type', ['opd', 'sekretariat', 'bidang'])
             ->where('is_active', true)
-            ->when(! $canManageAllOpd, fn ($q) => $q->whereIn('id', $accessibleOrgIds))
+            ->when(! $canViewAllUnits, fn ($q) => $q->whereIn('id', $accessibleOrgIds))
             ->orderByRaw("CASE type WHEN 'opd' THEN 1 WHEN 'sekretariat' THEN 2 WHEN 'bidang' THEN 3 ELSE 4 END")
             ->orderBy('name')
             ->get(['id', 'code', 'name', 'type']);
 
         $selectedOrgId = $this->parseIntegerInput($request, 'organization_id', $organizations->first()?->id ?? null);
 
-        if ($selectedOrgId && ! $canManageAllOpd && ! in_array($selectedOrgId, $accessibleOrgIds, true)) {
+        if ($selectedOrgId && ! $canViewAllUnits && ! in_array($selectedOrgId, $accessibleOrgIds, true)) {
             abort(403, 'Anda tidak memiliki hak akses untuk melihat data Perangkat Daerah ini.');
         }
 
