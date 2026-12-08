@@ -92,10 +92,21 @@ Memungkinkan **Kasubbag Program** (dan Admin) mengirim notifikasi peringatan/ins
 
 ---
 
-### 7. Pengujian, Dokumentasi & Build Produksi
-- `tests/Feature/SiperformaPuprAdjustmentTest.php` — Suite pengujian fitur untuk seluruh penyesuaian di atas.
-- `Plan.md` — Memperbarui Bagian 7 (Status Implementasi Sistem Saat Ini).
-- `docs/REKAP-PERUBAHAN-SIPERFORMA.md` — Dokumen rekap perubahan ini.
+### 7. Penghapusan Total LKIP Pemerintah Daerah & Perbaikan Export Analitik
+Menghapus seluruh sisa referensi **LKIP Pemerintah Daerah** sehingga modul pelaporan hanya menyisakan **LKIP Perangkat Daerah** dan **Laporan Kinerja Unit Kerja**, sekaligus memastikan seluruh tombol ekspor pada halaman Analitik tidak lagi mengarah ke endpoint legacy Pemda (`404`).
+
+- `app/Http/Controllers/Reporting/ReportController.php` — Menghapus dead-code `$pemdaDocuments` & prop `pemda_documents`, menghapus pengecualian `$indukId` agar `OPD-INDUK`, `Sekretariat`, dan `4 Bidang` tampil seluruhnya di matriks **LKIP Perangkat Daerah** (`opd` → `sekretariat` → `bidang`), serta memperketat otorisasi `destroy()` dari `view-reports` ke `generate-reports`.
+- `resources/js/Pages/Reports/Index.tsx` — Memperbarui header, `<Head title>`, breadcrumb, judul, dan deskripsi menjadi **LKIP Perangkat Daerah**.
+- `app/Http/Controllers/Analytics/AnalyticsController.php` — Mengembalikan `404` pada branch CSV `sakip_docs_pemda` agar tidak lagi menimpa branch `sakip_docs_opd`, serta menghapus dead branch `sakip_docs_pemda` di `exportPdf()`.
+- `resources/js/Pages/Analytics/Index.tsx` — Mengarahkan seluruh tautan `getExportUrl(...)` legacy Pemda (`sakip_docs_pemda`, `sakip_pemda`, `pko_pemda`) ke tipe ekspor Perangkat Daerah yang valid (`sakip_docs_opd`, `sakip_eval`, `pko_opd`).
+- `tests/Feature/ReportingModuleTest.php` — Memastikan `matriks` memuat `OPD-INDUK` (`type: opd`), prop `pemda_documents` tidak dikirim, serta pengguna tanpa izin `generate-reports` menerima `403` saat menghapus dokumen LKIP.
+
+---
+
+### 8. Pengujian, Dokumentasi & Build Produksi
+- `tests/Feature/SiperformaPuprAdjustmentTest.php`, `tests/Feature/EvaluasiKinerjaVisualTest.php`, & `tests/Feature/ReportingModuleTest.php` — Suite pengujian fitur untuk seluruh penyesuaian di atas.
+- `Plan.md` — Menyelaraskan Bagian 2 (*Matriks Perubahan Modul & Menu*), Bagian 5 (*Roadmap*), Bagian 6 (*Acceptance Criteria*), dan Bagian 7 (*Status Implementasi Sistem Saat Ini*) termasuk penghapusan **LKIP Pemerintah Daerah**.
+- `REKAP-PERUBAHAN-SIPERFORMA.md` — Dokumen rekap perubahan ini.
 - `public/build/*` — Aset produksi hasil `npm run build` (`tsc && vite build`, 0 error) untuk deployment cPanel.
 
 ---
@@ -103,8 +114,8 @@ Memungkinkan **Kasubbag Program** (dan Admin) mengirim notifikasi peringatan/ins
 ## Ringkasan Verifikasi & Langkah Deploy
 
 - **PHP Syntax Check (`php -l`)**: Seluruh file PHP bebas syntax error.
-- **Verifikasi Otorisasi & Scoping (42 Skenario SQLite in-memory)**: **42/42 PASSED**.
-- **Frontend TypeScript & Vite Build (`npm run build`)**: Sukses tanpa error.
+- **Verifikasi HTTP E2E & RBAC (SQLite in-memory)**: **39/39 PASSED** (`http_e2e_verify.php`) + **9/9 PASSED** verifikasi penghapusan LKIP Pemda & export analitik (`verify_lkip_removal.php`).
+- **Frontend TypeScript & Vite Build (`npm run build`)**: Sukses tanpa error (`tsc && vite build`).
 
 ### Perintah Saat Deploy ke Lingkungan Target:
 ```bash
