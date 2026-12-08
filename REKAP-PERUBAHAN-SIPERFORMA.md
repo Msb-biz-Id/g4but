@@ -9,7 +9,7 @@
 
 Dokumen ini merangkum seluruh perubahan kode (backend, database, RBAC, frontend, pengujian, dan build aset) yang dilakukan untuk menyelaraskan aplikasi **SIPERFORMA** dengan struktur organisasi, pembagian kewenangan operasional, dan kebutuhan fitur Dinas PUPR Kabupaten Mimika.
 
-> **Catatan:** Sesuai arahan, penyesuaian submenu **LKIP Pemerintah Daerah** dilewati (*skip*) pada rilis ini.
+> **Catatan:** Submenu dan sisa referensi **LKIP Pemerintah Daerah** telah dihapus sepenuhnya sehingga modul pelaporan kini hanya memiliki **LKIP Perangkat Daerah** dan **Laporan Kinerja Unit Kerja**.
 
 ---
 

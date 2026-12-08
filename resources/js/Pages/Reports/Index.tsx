@@ -219,8 +219,8 @@ export default function ReportsIndex({
     };
 
     return (
-        <AuthenticatedLayout header="Pelaporan Kinerja">
-            <Head title="Pelaporan Kinerja (LKIP)" />
+        <AuthenticatedLayout header="LKIP Perangkat Daerah">
+            <Head title="LKIP Perangkat Daerah" />
 
             <div className="py-6 space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -242,10 +242,10 @@ export default function ReportsIndex({
                 <PageHeader
                     breadcrumbs={[
                         { label: 'Pelaporan' },
-                        { label: 'LKIP' },
+                        { label: 'LKIP Perangkat Daerah' },
                     ]}
-                    title="Pelaporan Kinerja (LKIP)"
-                    description={`Pengelolaan dokumen Laporan Kinerja Instansi Pemerintah (LKIP) per unit kerja tahun ${selected_year}.`}
+                    title="LKIP Perangkat Daerah"
+                    description={`Pengelolaan dokumen Laporan Kinerja Instansi Pemerintah (LKIP) Perangkat Daerah tahun ${selected_year}.`}
                     actions={
                         <div className="flex flex-wrap items-center gap-3">
                             <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-lg border">

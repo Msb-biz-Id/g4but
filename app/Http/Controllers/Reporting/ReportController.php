@@ -57,18 +57,10 @@ class ReportController extends Controller
         $availableYears = array_values(array_unique(array_filter(array_merge([$defaultYear], $planningYears, $extraYears))));
         rsort($availableYears);
 
-        // Organisasi Induk Dinas PUPR
-        $induk = Organization::where('type', 'opd')->whereNull('parent_id')->first()
-            ?? Organization::where('type', 'opd')->first();
-        $indukId = $induk?->id;
-
-        // Laporan induk OPD (tidak digunakan dalam Rumah Besar OPD)
-        $pemdaDocuments = [];
-
-        // B. LKIP Unit Kerja (Seluruh bidang & unit untuk tahun terpilih)
+        // B. LKIP Perangkat Daerah (Dinas PUPR Induk, Sekretariat, dan seluruh Bidang untuk tahun terpilih)
         $opds = Organization::query()
             ->where('is_active', true)
-            ->when($indukId, fn ($q) => $q->where('id', '!=', $indukId))
+            ->orderByRaw("CASE type WHEN 'opd' THEN 1 WHEN 'sekretariat' THEN 2 WHEN 'bidang' THEN 3 ELSE 4 END")
             ->orderBy('id')
             ->get(['id', 'code', 'name', 'type']);
 
@@ -125,7 +117,6 @@ class ReportController extends Controller
         return Inertia::render('Reports/Index', [
             'selected_year' => $selectedYear,
             'available_years' => $availableYears,
-            'pemda_documents' => $pemdaDocuments,
             'kartu_utama' => $kartuUtama,
             'matriks' => $matriks,
             'can_upload' => $canUpload,
@@ -260,7 +251,7 @@ class ReportController extends Controller
 
     public function destroy(Request $request, int $id): RedirectResponse
     {
-        $this->authorize('view-reports');
+        $this->authorize('generate-reports');
 
         $doc = PlanningDocument::findOrFail($id);
         $this->authorization->canAccessOrganization($request->user(), (int) $doc->organization_id)

@@ -69,7 +69,10 @@ class ReportingModuleTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Reports/Index')
-                ->has('matriks')
+                ->has('matriks', 1)
+                ->where('matriks.0.organization_id', $this->opd->id)
+                ->where('matriks.0.type', 'opd')
+                ->missing('pemda_documents')
                 ->has('selected_year')
             );
     }
@@ -106,5 +109,23 @@ class ReportingModuleTest extends TestCase
                 'file' => $file,
             ])
             ->assertSessionHasErrors('file');
+    }
+
+    public function test_viewer_without_generate_permission_cannot_delete_lkip_document(): void
+    {
+        $doc = \App\Models\PlanningDocument::create([
+            'organization_id' => $this->opd->id,
+            'period_id' => $this->period->id,
+            'year' => 2026,
+            'type' => 'lkip_opd',
+            'title' => 'LKIP Perangkat Daerah 2026',
+            'file_path' => 'lkip/2026/opd/dummy.pdf',
+            'file_name' => 'dummy.pdf',
+            'status' => 'approved',
+        ]);
+
+        $this->actingAs($this->kepalaOpd)
+            ->delete(route('reports.destroy', $doc->id))
+            ->assertForbidden();
     }
 }

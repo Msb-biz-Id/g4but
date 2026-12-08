@@ -817,19 +817,8 @@ class AnalyticsController extends Controller
                 $line[] = $row['tren'] ?? '→';
                 fputcsv($csv, $line);
             }
-        } elseif ($type === 'sakip_docs_pemda' || $type === 'sakip_docs_opd') {
-            $filename = 'analitik-dokumen-sakip-opd-'.now()->format('YmdHis').'.csv';
-            $docs = $this->buildSakipDocs($filters);
-            fputcsv($csv, ['No', 'Dokumen Perangkat Daerah', 'Tahun/Periode', 'Kelengkapan', 'Status']);
-            foreach ($docs['pemda_rows'] as $row) {
-                fputcsv($csv, [
-                    $row['no'],
-                    $row['name'],
-                    $row['period'],
-                    $row['is_available'] ? '✓' : '-',
-                    $row['status'],
-                ]);
-            }
+        } elseif ($type === 'sakip_docs_pemda') {
+            abort(404, 'Modul LKIP/SAKIP Pemerintah Daerah telah dihapus.');
         } elseif ($type === 'sakip_docs_opd') {
             $filename = 'analitik-dokumen-sakip-opd-'.now()->format('YmdHis').'.csv';
             $docs = $this->buildSakipDocs($filters);
@@ -1074,9 +1063,6 @@ class AnalyticsController extends Controller
             $data = array_merge($data, ['rows' => $matrix['rows'] ?? [], 'stats' => $matrix['stats'] ?? []]);
             $view = 'pdf.analytics.iku';
             $filename = 'analitik-iku-opd-'.$year.'-'.now()->format('YmdHis').'.pdf';
-        } elseif ($type === 'sakip_docs_pemda') {
-            $docs = $this->buildSakipDocs($filters);
-            $data = array_merge($data, ['rows' => $docs['pemda_rows'] ?? []]);
         } elseif ($type === 'sakip_docs_pemda' || $type === 'sakip_pemda' || $type === 'pko_pemda') {
             abort(404, 'Modul tingkat provinsi telah dinonaktifkan dalam arsitektur Rumah Besar OPD.');
         } elseif ($type === 'sakip_docs_opd') {

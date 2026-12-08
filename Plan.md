@@ -212,7 +212,7 @@ Untuk mempermudah manajemen peran tanpa merombak kode program (*hardcoded*), sis
 | 13 | **Rencana Aksi** dibuka untuk seluruh Kepala Bidang & Sekretariat | **Selesai** | `KepalaBidang` & `KepalaSekretariat` kini memiliki `action_plan:manage`, `realization:create/update/submit`, `evidence:upload`, dan `unit_report:manage` (terisolasi per unit kerja). |
 | 14 | **EWS Notifikasi** broadcast/targeted dari Kasubbag Program | **Selesai** | `NotificationController::send` & `Pages/Notifications/Index.tsx` mendukung 3 mode target: *Broadcast Semua Kepala Bidang*, *Targeted Bidang Tertentu*, dan *Pengguna Spesifik* dengan permission `notification:broadcast`. |
 | 15 | **Data scoping** per bidang | **Selesai** | `User::scopeOrganizationIds` & `AuthorizationService::accessibleOrganizationIds` mengisolasi data per unit/bidang untuk Kepala Bidang, Sekretaris, Kasubbag Keuangan, dan Kasubbag Umum, sementara Kasubbag Program memiliki akses lintas unit untuk konsolidasi & reviu. |
-| 16 | Submenu **LKIP Pemerintah Daerah** | **Ditunda (Skip)** | Sesuai arahan pengguna, penyesuaian submenu LKIP Pemerintah Daerah dilewati sementara. |
+| 16 | Hapus **LKIP Pemerintah Daerah** (hanya ada **LKIP Perangkat Daerah**) | **Selesai** | Submenu sidebar hanya menampilkan `LKIP Perangkat Daerah` dan `Laporan Kinerja Unit Kerja`; prop dead-code `pemda_documents` & pengecualian `OPD-INDUK` di `ReportController::index()` dihapus, judul UI `Reports/Index.tsx` diperjelas menjadi *LKIP Perangkat Daerah*, otorisasi `ReportController::destroy()` diperketat ke `generate-reports`, dan branch CSV `sakip_docs_pemda` pada `AnalyticsController` dimatikan (`404`) agar `sakip_docs_opd` tidak tertimpa. |
 
 ### 7.2 Verifikasi & Pengujian
 
