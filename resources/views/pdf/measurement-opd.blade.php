@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Realisasi Kinerja PD {{ $currentYear }}</title>
+<title>Realisasi IKU PUPR {{ $currentYear }}</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:'DejaVu Sans',sans-serif; font-size:8px; color:#1a1a2e; padding:12px 16px; }
@@ -51,7 +51,7 @@ table.matrix td { padding:2.5px 2px; border:1px solid #cbd5e1; vertical-align:to
     <td class="hdr-logo-cell"><img src="{{ $logoBase64 ?? public_path('logo.png') }}" alt="Logo"></td>
     <td class="hdr-title-cell">
       <div class="instansi">Pemerintah Kabupaten Mimika</div>
-      <div class="doc-title">LAPORAN REALISASI KINERJA Unit Kerja / Bidang (PD)</div>
+      <div class="doc-title">LAPORAN REALISASI IKU PUPR</div>
       <div class="doc-sub">Pengukuran Kinerja &nbsp;|&nbsp; Tahun {{ $currentYear }} &nbsp;|&nbsp;
         @if($organization) {{ $organization->name }} @else Semua Unit Kerja / Bidang @endif &nbsp;|&nbsp; SIPERFORMA PUPR</div>
     </td>

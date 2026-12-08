@@ -27,9 +27,9 @@ export default function MeasurementNav({ activeTab, userIsSuperAdmin, canManageA
     const tabs = [
         {
             id: 'opd',
-            label: 'Realisasi Kinerja PD',
+            label: 'Realisasi IKU PUPR',
             role: 'Masing2 Unit',
-            roleTitle: 'Pengampu Modul: OPD / Sekretariat / Bidang',
+            roleTitle: 'Pengampu Modul: Sekretariat & Kepala Bidang Pemilik Indikator',
             href: route('measurement.realization.opd'),
             icon: Building2,
         },

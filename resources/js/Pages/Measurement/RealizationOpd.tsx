@@ -1455,14 +1455,14 @@ export default function RealizationOpd({
     });
 
     return (
-        <AuthenticatedLayout>
-            <Head title="Realisasi Kinerja (Perangkat Daerah)" />
+        <AuthenticatedLayout header="Realisasi IKU PUPR">
+            <Head title="Realisasi IKU PUPR" />
 
             <div className="py-6 px-4 sm:px-6 lg:px-8 max-w-full print:p-0 space-y-4">
                 <div className="print:hidden">
                     <PageBreadcrumb items={[
                         { label: 'Pengukuran' },
-                        { label: 'Realisasi Kinerja Perangkat Daerah' },
+                        { label: 'Realisasi IKU PUPR' },
                     ]} className="mb-4" />
                     <MeasurementNav activeTab="opd" canManageAllOpd={isGlobalManager} exportPdfUrl={exportPdfUrl} />
                 </div>
@@ -1750,7 +1750,7 @@ export default function RealizationOpd({
                                     target="_blank"
                                     rel="noreferrer"
                                     className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-md border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300 text-xs font-medium transition-colors shrink-0"
-                                    title="Download PDF Laporan Realisasi Kinerja PD"
+                                    title="Download PDF Laporan Realisasi IKU PUPR"
                                 >
                                     <FileDown className="h-3.5 w-3.5" />
                                     <span className="hidden sm:inline">Download PDF</span>

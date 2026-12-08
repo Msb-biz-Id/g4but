@@ -121,7 +121,16 @@ class PerformanceMeasurementController extends Controller
     {
         return $user->isSuperAdmin()
             || $user->isOpdAdmin()
-            || $user->hasRole('Kepala OPD');
+            || $user->hasRole('Kepala OPD')
+            || $user->isKasubbagProgram();
+    }
+
+    private function canMutateRealization(User $user): bool
+    {
+        return $user->isSuperAdmin()
+            || $user->isOpdAdmin()
+            || $user->hasPermission('realization:create')
+            || $user->hasPermission('realization:update');
     }
 
     private function isOpdAdmin(User $user): bool
@@ -131,7 +140,7 @@ class PerformanceMeasurementController extends Controller
 
     private function canManageAllOpd(User $user): bool
     {
-        return $user->isSuperAdmin();
+        return $user->isSuperAdmin() || $user->isOpdAdmin() || $user->isKasubbagProgram();
     }
 
     /**
@@ -139,7 +148,11 @@ class PerformanceMeasurementController extends Controller
      */
     private function checkOpdAccess(User $user, int $organizationId): void
     {
-        if ($user->isSuperAdmin() || $user->isOpdAdmin()) {
+        if (! $this->canMutateRealization($user)) {
+            abort(403, 'Anda hanya memiliki hak akses lihat (View) untuk pengukuran kinerja.');
+        }
+
+        if ($user->isSuperAdmin() || $user->isOpdAdmin() || $user->isKasubbagProgram()) {
             return;
         }
 
@@ -197,7 +210,7 @@ class PerformanceMeasurementController extends Controller
         $canManage = false;
 
         if ($selectedOrgId) {
-            $canManage = $this->isOpdAdmin($user) || in_array($selectedOrgId, $accessibleOrgIds, true);
+            $canManage = $this->canMutateRealization($user) && ($this->canManageAllOpd($user) || in_array($selectedOrgId, $accessibleOrgIds, true));
 
             // Fetch Goals with their child Objectives for hierarchical tree view
             $goals = RealizationOpdItem::goals()
@@ -628,7 +641,7 @@ class PerformanceMeasurementController extends Controller
 
         Cache::flush();
 
-        return redirect()->back()->with('success', 'Data Realisasi Kinerja PD berhasil ditambahkan.');
+        return redirect()->back()->with('success', 'Data Realisasi IKU PUPR berhasil ditambahkan.');
     }
 
     public function opdUpdate(Request $request, RealizationOpdItem $item): RedirectResponse
@@ -765,7 +778,7 @@ class PerformanceMeasurementController extends Controller
 
         Cache::flush();
 
-        return redirect()->back()->with('success', 'Data Realisasi Kinerja PD berhasil diperbarui.');
+        return redirect()->back()->with('success', 'Data Realisasi IKU PUPR berhasil diperbarui.');
     }
 
     public function opdDestroy(Request $request, RealizationOpdItem $item): RedirectResponse
@@ -775,7 +788,7 @@ class PerformanceMeasurementController extends Controller
         $item->delete();
         Cache::flush();
 
-        return redirect()->back()->with('success', 'Data Realisasi Kinerja PD berhasil dihapus.');
+        return redirect()->back()->with('success', 'Data Realisasi IKU PUPR berhasil dihapus.');
     }
 
     public function opdBatch(Request $request): RedirectResponse
@@ -812,7 +825,7 @@ class PerformanceMeasurementController extends Controller
 
         Cache::flush();
 
-        return redirect()->back()->with('success', 'Tabel Realisasi Kinerja PD berhasil disimpan.');
+        return redirect()->back()->with('success', 'Tabel Realisasi IKU PUPR berhasil disimpan.');
     }
 
     // =========================================================================
@@ -845,7 +858,7 @@ class PerformanceMeasurementController extends Controller
         $canManage = false;
 
         if ($selectedOrgId) {
-            $canManage = $this->isOpdAdmin($user) || in_array($selectedOrgId, $accessibleOrgIds, true);
+            $canManage = $this->canMutateRealization($user) && ($this->canManageAllOpd($user) || in_array($selectedOrgId, $accessibleOrgIds, true));
 
             $items = MonitoringActionPlanOutput::query()
                 ->where('organization_id', $selectedOrgId)
@@ -1028,7 +1041,7 @@ class PerformanceMeasurementController extends Controller
         $canManage = false;
 
         if ($selectedOrgId) {
-            $canManage = $this->isOpdAdmin($user) || in_array($selectedOrgId, $accessibleOrgIds, true);
+            $canManage = $this->canMutateRealization($user) && ($this->canManageAllOpd($user) || in_array($selectedOrgId, $accessibleOrgIds, true));
 
             $items = MonitoringActionPlanBudget::query()
                 ->where('organization_id', $selectedOrgId)
