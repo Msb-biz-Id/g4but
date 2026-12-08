@@ -34,6 +34,7 @@ use App\Http\Controllers\Planning\PublicLaporanController;
 use App\Http\Controllers\Prediction\PredictionController;
 use App\Http\Controllers\Readiness\ReadinessController;
 use App\Http\Controllers\Reporting\ReportController;
+use App\Http\Controllers\Reporting\UnitWorkReportController;
 use App\Http\Controllers\Settings\SettingsController;
 use App\Http\Controllers\Settings\ThemeController;
 use App\Http\Controllers\User\LoginHistoryController;
@@ -125,8 +126,12 @@ Route::middleware('auth')->group(function () {
         Route::post('users/{user}/revoke-sessions', [LoginHistoryController::class, 'revokeUser'])->name('users.revoke-sessions');
 
         Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
+        Route::post('roles', [RoleController::class, 'store'])->name('roles.store');
         Route::get('roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit');
         Route::put('roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+        Route::delete('roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
+        Route::post('roles/permissions', [RoleController::class, 'storePermission'])->name('roles.permissions.store');
+        Route::delete('roles/permissions/{permission}', [RoleController::class, 'destroyPermission'])->name('roles.permissions.destroy');
 
         Route::resource('organizations', OrganizationController::class)->except(['show']);
         Route::post('organizations/{organization}/units', [OrganizationController::class, 'storeUnit'])->name('organizations.units.store');
@@ -212,6 +217,16 @@ Route::middleware('auth')->group(function () {
         Route::post('reports/generate', [ReportController::class, 'generate'])->name('reports.generate');
         Route::get('reports/{report}/download', [ReportController::class, 'download'])->name('reports.download');
         Route::get('reports/{report}/download-pdf', [ReportController::class, 'downloadPdf'])->name('reports.download-pdf');
+
+        // Laporan Kinerja Unit Kerja (Multi-foto dokumentasi & narasi keterangan)
+        Route::get('unit-work-reports', [UnitWorkReportController::class, 'index'])->name('unit-work-reports.index');
+        Route::post('unit-work-reports', [UnitWorkReportController::class, 'store'])->name('unit-work-reports.store');
+        Route::get('unit-work-reports/attachments/{attachment}/view', [UnitWorkReportController::class, 'viewAttachment'])->name('unit-work-reports.attachments.view');
+        Route::delete('unit-work-reports/attachments/{attachment}', [UnitWorkReportController::class, 'destroyAttachment'])->name('unit-work-reports.attachments.destroy');
+        Route::get('unit-work-reports/{unitWorkReport}/document', [UnitWorkReportController::class, 'downloadDocument'])->name('unit-work-reports.document');
+        Route::post('unit-work-reports/{unitWorkReport}', [UnitWorkReportController::class, 'update'])->name('unit-work-reports.update');
+        Route::post('unit-work-reports/{unitWorkReport}/review', [UnitWorkReportController::class, 'review'])->name('unit-work-reports.review');
+        Route::delete('unit-work-reports/{unitWorkReport}', [UnitWorkReportController::class, 'destroy'])->name('unit-work-reports.destroy');
 
         Route::get('evaluations', [EvaluationController::class, 'index'])->name('evaluations.index');
         Route::post('evaluations', [EvaluationController::class, 'store'])->name('evaluations.store');

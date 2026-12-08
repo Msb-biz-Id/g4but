@@ -375,7 +375,7 @@ export default function Authenticated({
             items: [
                 {
                     href: route('measurement.realization.opd'),
-                    label: 'Realisasi Perangkat Daerah',
+                    label: 'Realisasi IKU PUPR',
                     icon: Building2,
                     active: route().current('measurement.realization.opd*'),
                     show: canViewRealizations,
@@ -397,17 +397,24 @@ export default function Authenticated({
             ],
         },
 
-        // ─── 5. Pelaporan Kinerja ── TAMPIL (Mandiri) ────────────────────────
+        // ─── 5. Pelaporan Kinerja ── TAMPIL (LKIP PD & Laporan Unit Kerja) ───
         {
             title: 'Pelaporan Kinerja',
             icon: FileText,
             items: [
                 {
                     href: route('reports.index'),
-                    label: 'Pelaporan Kinerja',
+                    label: 'LKIP Perangkat Daerah',
                     icon: FileText,
                     active: route().current('reports*'),
-                    show: canViewReports, // ✅ TAMPIL - Pelaporan Kinerja OPD
+                    show: canViewReports,
+                },
+                {
+                    href: route('unit-work-reports.index'),
+                    label: 'Laporan Kinerja Unit Kerja',
+                    icon: ClipboardList,
+                    active: route().current('unit-work-reports*'),
+                    show: canViewReports || permissions.includes('unit_report:view'),
                 },
             ],
         },
