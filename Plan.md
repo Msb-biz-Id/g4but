@@ -190,7 +190,7 @@ Untuk mempermudah manajemen peran tanpa merombak kode program (*hardcoded*), sis
 
 ## 7. Status Implementasi Sistem Saat Ini
 
-> Diperbarui: 7 Desember 2026, basis commit `4642df9`.
+> Diperbarui: 8 Desember 2026.
 > Bagian ini memetakan setiap butir rencana pada Bagian 2–6 terhadap kondisi kode yang *sekarang* berjalan, beserta bukti lokasinya.
 
 ### 7.1 Ringkasan Status per Butir Rencana
@@ -200,28 +200,25 @@ Untuk mempermudah manajemen peran tanpa merombak kode program (*hardcoded*), sis
 | 1 | Hapus menu **RKPD** | **Selesai** | Tipe `rkpd` dihapus dari `PublicLaporanController`, `PlanningDocumentController`, `PlanningController`, `MonitoringMatrixController`, dan deskripsi `Modules.tsx`. Sweep referensi = 0. |
 | 2 | Hapus menu **Rencana Kinerja Tahunan (RKT)** | **Selesai** | Label + validasi `rkt` dihapus dari daftar tipe dokumen perencanaan. Sweep referensi = 0. |
 | 3 | Hapus **Realisasi Kinerja (RPJMD)** | **Selesai** | Guard & matriks RPJMD dihapus dari `AnalyticsController`/`DashboardController`; `getRpjmdYears`/`getAvailableRpjmdPeriods` diganti `getPlanningYears`; tipe periode tinggal `annual`/`renstra`. |
-| 4 | Hapus entitas **Bappeda** | **Selesai** | Migrasi `is_bappeda`, 3 migrasi khusus RPJMD, dan 2 script SQL provinsi (`reset_and_replace_36_opd.sql`, `sync_36_opd_papua_barat.sql`) dihapus; test `BAPPEDA-PB` → `PERENCANAAN-PB`. |
-| 5 | Hapus **Evaluasi SAKIP Pemda** & **PKO Pemda** | **Dinonaktifkan (kode tersisa)** | `EvaluationController` masih memuat blok Pemda, tetapi dipaksa mati: `$canManagePemda = false`, `$sakipPemdaData = null`, `$pkoPemda = null` (±baris 52–134). `Evaluations/Index.tsx` masih menyimpan interface `sakip_pemda`/`pko_pemda`. Belum dihapus total. |
-| 6 | Hapus seluruh akun **seksi/subseksi** | **Belum** | `UserSeeder.php` masih membuat 12 akun `seksi.*@siperforma.local` (Kasi CK/BM/SDA/TR) dengan role `Admin Bidang` + organisasi seksi, dan `OrganizationSeeder` masih membuat entitas seksi. |
-| 7 | **Rename** `Realisasi Kinerja PD` → **Realisasi IKU PUPR** | **Belum** | Sidebar masih `Realisasi Perangkat Daerah` (`AuthenticatedLayout.tsx:378`); header halaman masih `Realisasi Kinerja PD` (`MeasurementNav.tsx:30`) dan `Realisasi Kinerja (Perangkat Daerah)` (`RealizationOpd.tsx:1459`). |
-| 8 | Modul baru **Laporan Kinerja Unit Kerja** (multi-foto + narasi) | **Belum** | Tabel `unit_work_reports` / `unit_work_report_attachments` tidak ada. Menu "Pelaporan Kinerja" (`reports.index`) saat ini = LKIP per-OPD dengan **satu file PDF** (`ReportController`: `mimes:pdf`, `max:25600`), bukan laporan per unit dengan multi-upload foto + keterangan. |
-| 9 | **RBAC dinamis** per modul/fitur (`system_modules`, `system_permissions`) | **Sebagian** | Tabel `roles`/`permissions` statis (`2026_08_11_000001_create_roles_and_permissions_tables.php`); permission di-hardcode di `RolePermissionSeeder` untuk **7 role**. GUI matriks checkbox sudah ada di `Pages/Roles/Edit.tsx`, namun belum ada CRUD modul/permission dinamis dari UI. |
-| 10 | Role khusus **Kasubbag** (Program/Keuangan/Umum) | **Belum** | `App\Enums\Role` hanya: SuperAdmin, AdminOpd, KepalaOpd, AdminSekretariat, KepalaSekretariat, AdminBidang, KepalaBidang. 3 akun `kasubbag.*` masih memakai role `Admin Sekretariat`. |
-| 11 | **DPA** dikelola Kasubbag Keuangan | **Belum** | `dpa` hanya salah satu tipe `planning_documents`; tidak ada permission/penugasan pengelola khusus. |
-| 12 | **Probis** dikelola Kasubbag Umum & Kepegawaian | **Belum** | `proses_bisnis` juga hanya tipe dokumen; tanpa RBAC khusus. |
-| 13 | **Rencana Aksi** dibuka untuk seluruh Kepala Bidang & Sekretariat | **Sebagian** | Route `planning.action-plans*` aktif; permission `action_plan:manage` dimiliki `AdminSekretariat` & `AdminBidang` (maker), sedangkan `KepalaBidang` hanya `action_plan:view` — Kabid belum dapat input. |
-| 14 | **EWS Notifikasi** broadcast/targeted dari Kasubbag Program | **Sebagian** | `NotificationController::send` hanya menerima satu `user_id` (tanpa broadcast, tanpa filter bidang). Permission `notification:send` ada pada `AdminSekretariat` & `AdminBidang`. |
-| 15 | **Data scoping** per bidang | **Sebagian** | `EnsureOrganizationScope` + `AuthorizationService::accessibleOrganizationIds` sudah membatasi per organisasi; belum ada kolom `bidang_id`/scoping eksplisit per bidang. |
-| 16 | Menu non-kewenangan hilang dari **sidebar** | **Sebagian** | Sidebar (`AuthenticatedLayout.tsx`) tidak lagi memuat RKPD/RKT/RPJMD, tetapi masih memuat grup Evaluasi Kinerja (SAKIP/PKO unit) dan menu lain yang perlu ditinjau ulang per kewenangan dinas. |
+| 4 | Hapus entitas **Bappeda** | **Selesai** | Migrasi `is_bappeda`, 3 migrasi khusus RPJMD, dan 2 script SQL provinsi dihapus; test `BAPPEDA-PB` → `PERENCANAAN-PB`. |
+| 5 | Hapus **Evaluasi SAKIP Pemda** & **PKO Pemda** | **Selesai** | Sisa kode `sakip_pemda`, `pko_pemda`, dan `can_manage_pemda` telah dihapus total dari `EvaluationController`, `Evaluations/Index.tsx`, dan diperbarui pada `EvaluasiKinerjaVisualTest`. |
+| 6 | Hapus seluruh akun **seksi/subseksi** | **Selesai** | 12 akun `seksi.*@siperforma.local` dan 12 entitas `SEKSI-*` dihapus dari `UserSeeder`, `OrganizationSeeder`, `Login.tsx`, dan `PuprOrgStructure.tsx`, dilengkapi migrasi `2026_12_08_000001_cleanup_seksi_entities_and_accounts.php`. 4 Bidang teknis tetap dipertahankan aktif. |
+| 7 | **Rename** `Realisasi Kinerja PD` → **Realisasi IKU PUPR** | **Selesai** | Label diperbarui pada sidebar (`AuthenticatedLayout.tsx`), tab (`MeasurementNav.tsx`), judul halaman (`RealizationOpd.tsx`), flash message (`PerformanceMeasurementController.php`), dan template PDF (`measurement-opd.blade.php`). |
+| 8 | Modul baru **Laporan Kinerja Unit Kerja** (multi-foto + narasi) | **Selesai** | Migrasi `2026_12_08_000002_create_unit_work_reports_tables.php`, model `UnitWorkReport` & `UnitWorkReportAttachment`, `UnitWorkReportController`, route `unit-work-reports.*`, sidebar, dan halaman `Pages/Reports/UnitWorkReports.tsx` (multi-upload foto JPG/PNG + caption + narasi kendala + lampiran dokumen + reviu Kasubbag Program). |
+| 9 | **RBAC dinamis** per modul/fitur | **Selesai** | `RoleController` mendukung tambah/hapus peran (`roles.store`, `roles.destroy`) serta tambah/hapus modul & izin akses secara dinamis (`roles.permissions.store`, `roles.permissions.destroy`) dari GUI `Pages/Roles/Index.tsx` & `Pages/Roles/Edit.tsx`. |
+| 10 | Role khusus **Kasubbag** (Program/Keuangan/Umum) | **Selesai** | Ditambahkan ke `App\Enums\Role`, `RolePermissionSeeder`, `UserSeeder`, dan `Login.tsx`: `Kasubbag Program`, `Kasubbag Keuangan`, dan `Kasubbag Umum dan Kepegawaian`. |
+| 11 | **DPA** dikelola Kasubbag Keuangan | **Selesai** | Permission `dpa:view` & `dpa:manage` diberikan khusus ke `Kasubbag Keuangan` (dan Admin) dan ditegakkan di `PlanningDocumentController`. |
+| 12 | **Probis** dikelola Kasubbag Umum & Kepegawaian | **Selesai** | Permission `probis:view` & `probis:manage` diberikan khusus ke `Kasubbag Umum dan Kepegawaian` (dan Admin) dan ditegakkan di `PlanningDocumentController`. |
+| 13 | **Rencana Aksi** dibuka untuk seluruh Kepala Bidang & Sekretariat | **Selesai** | `KepalaBidang` & `KepalaSekretariat` kini memiliki `action_plan:manage`, `realization:create/update/submit`, `evidence:upload`, dan `unit_report:manage` (terisolasi per unit kerja). |
+| 14 | **EWS Notifikasi** broadcast/targeted dari Kasubbag Program | **Selesai** | `NotificationController::send` & `Pages/Notifications/Index.tsx` mendukung 3 mode target: *Broadcast Semua Kepala Bidang*, *Targeted Bidang Tertentu*, dan *Pengguna Spesifik* dengan permission `notification:broadcast`. |
+| 15 | **Data scoping** per bidang | **Selesai** | `User::scopeOrganizationIds` & `AuthorizationService::accessibleOrganizationIds` mengisolasi data per unit/bidang untuk Kepala Bidang, Sekretaris, Kasubbag Keuangan, dan Kasubbag Umum, sementara Kasubbag Program memiliki akses lintas unit untuk konsolidasi & reviu. |
+| 16 | Submenu **LKIP Pemerintah Daerah** | **Ditunda (Skip)** | Sesuai arahan pengguna, penyesuaian submenu LKIP Pemerintah Daerah dilewati sementara. |
 
-### 7.2 Gap Prioritas yang Masih Harus Dikerjakan
+### 7.2 Verifikasi & Pengujian
 
-1. **Bersihkan entitas seksi** — hapus akun `seksi.*` di `UserSeeder` dan organisasi seksi di `OrganizationSeeder`; bila ada data historis, migrasikan ke bidang induk lalu nonaktifkan akun.
-2. **Rename label** "Realisasi Kinerja PD" → **"Realisasi IKU PUPR"** pada sidebar, `MeasurementNav`, judul halaman, dan PDF.
-3. **Bangun modul Laporan Kinerja Unit Kerja** — tabel `unit_work_reports` + `unit_work_report_attachments`, upload multi-foto (JPG/PNG) dengan caption, serta field narasi/kendala; hak akses per unit (Bidang/Sekretariat).
-4. **Refactor RBAC** — tambahkan role Kasubbag Program/Keuangan/Umum dan permission granular untuk DPA, Probis, Rencana Aksi, serta laporan unit; lengkapi GUI agar modul/permission dapat dikelola dari aplikasi.
-5. **Upgrade notifikasi** menjadi *broadcast* / *targeted per bidang* dari dashboard Kasubbag Program (bukan per `user_id` tunggal).
-6. **Hapus total sisa kode** Evaluasi SAKIP Pemda & PKO Pemda (controller, props Inertia, dan interface frontend) setelah dipastikan tidak dipakai.
+- **Build Frontend**: `npm run build` (`tsc && vite build`) berhasil tanpa error; aset `public/build` telah diperbarui.
+- **Test Otomatis**: `tests/Feature/SiperformaPuprAdjustmentTest.php` dan `tests/Feature/EvaluasiKinerjaVisualTest.php` disiapkan untuk memverifikasi seluruh perubahan di atas.
+- **Catatan Deploy**: Jalankan `php artisan migrate --force` dan `php artisan db:seed --class=RolePermissionSeeder --force`, `OrganizationSeeder`, serta `UserSeeder` pada lingkungan target.
 
 ### 7.3 Catatan Teknis Operasional
 
