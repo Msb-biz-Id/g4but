@@ -44,6 +44,13 @@ interface NotificationItem {
 }
 
 
+interface BidangOption {
+    id: number;
+    code: string;
+    name: string;
+    type: string;
+}
+
 interface Props extends PageProps {
     notifications: {
 
@@ -54,6 +61,9 @@ interface Props extends PageProps {
         total?: number;
     };
     users: Array<{ id: number; name: string; email: string }>;
+    bidangs?: BidangOption[];
+    can_send?: boolean;
+    can_broadcast?: boolean;
     unread_count: number;
     filters?: { per_page?: number | string };
 }
@@ -72,26 +82,48 @@ export default function NotificationsIndex({
     auth,
     notifications,
     users,
+    bidangs = [],
+    can_send,
+    can_broadcast = false,
     unread_count,
     filters,
 }: Props) {
  const { flash } = usePage().props as { flash: { success?: string | null } };
  const permissions = auth.user?.permissions ?? [];
- const canSend = permissions.includes('notification:send');
+ const canSend = can_send ?? (permissions.includes('notification:send') || permissions.includes('notification:broadcast'));
 
- const form = useForm({
- user_id: '',
- event: 'announcement',
- title: '',
- message: '',
+ const form = useForm<{
+     target_mode: 'user' | 'all_bidang' | 'bidang';
+     user_id: string;
+     organization_ids: number[];
+     event: string;
+     title: string;
+     message: string;
+ }>({
+     target_mode: can_broadcast ? 'all_bidang' : 'user',
+     user_id: '',
+     organization_ids: [],
+     event: 'deadline',
+     title: '',
+     message: '',
  });
+
+ const toggleBidang = (id: number) => {
+     const exists = form.data.organization_ids.includes(id);
+     form.setData(
+         'organization_ids',
+         exists
+             ? form.data.organization_ids.filter((v) => v !== id)
+             : [...form.data.organization_ids, id]
+     );
+ };
 
  const submit: FormEventHandler = (e) => {
- e.preventDefault();
- form.post(route('notifications.send'), {
- preserveScroll: true,
- onSuccess: () => form.reset('title', 'message', 'user_id'),
- });
+     e.preventDefault();
+     form.post(route('notifications.send'), {
+         preserveScroll: true,
+         onSuccess: () => form.reset('title', 'message', 'user_id', 'organization_ids'),
+     });
  };
 
  return (
@@ -131,23 +163,100 @@ export default function NotificationsIndex({
                 {canSend && (
                     <Card className="p-4 sm:p-6">
                         <form autoComplete="off" noValidate onSubmit={submit} className="space-y-4">
-                            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                                Kirim Pengumuman
-                            </h3>
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+                                    <Megaphone className="h-4 w-4 text-primary" />
+                                    <span>Kirim Notifikasi Terarah / Broadcast EWS</span>
+                                </h3>
+                                {can_broadcast && (
+                                    <div className="inline-flex rounded-lg border bg-muted/40 p-0.5 text-xs">
+                                        <button
+                                            type="button"
+                                            onClick={() => form.setData('target_mode', 'all_bidang')}
+                                            className={`px-2.5 py-1 rounded-md font-medium transition ${
+                                                form.data.target_mode === 'all_bidang'
+                                                    ? 'bg-primary text-primary-foreground shadow-xs'
+                                                    : 'text-muted-foreground hover:text-foreground'
+                                            }`}
+                                        >
+                                            Broadcast Semua Kepala Bidang
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => form.setData('target_mode', 'bidang')}
+                                            className={`px-2.5 py-1 rounded-md font-medium transition ${
+                                                form.data.target_mode === 'bidang'
+                                                    ? 'bg-primary text-primary-foreground shadow-xs'
+                                                    : 'text-muted-foreground hover:text-foreground'
+                                            }`}
+                                        >
+                                            Bidang Tertentu
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => form.setData('target_mode', 'user')}
+                                            className={`px-2.5 py-1 rounded-md font-medium transition ${
+                                                form.data.target_mode === 'user'
+                                                    ? 'bg-primary text-primary-foreground shadow-xs'
+                                                    : 'text-muted-foreground hover:text-foreground'
+                                            }`}
+                                        >
+                                            Pengguna Spesifik
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+
+                            {form.data.target_mode === 'all_bidang' && (
+                                <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 dark:bg-indigo-950/30 dark:border-indigo-800 px-3 py-2 text-xs text-indigo-800 dark:text-indigo-200">
+                                    Pesan akan dikirim serentak (broadcast) ke seluruh akun <strong>Kepala Bidang</strong> aktif di Dinas PUPR Kabupaten Mimika.
+                                </div>
+                            )}
+
+                            {form.data.target_mode === 'bidang' && (
+                                <div className="space-y-2">
+                                    <p className="text-xs font-medium text-muted-foreground">Pilih Bidang / Unit Tujuan:</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {bidangs.map((b) => {
+                                            const checked = form.data.organization_ids.includes(b.id);
+                                            return (
+                                                <button
+                                                    key={b.id}
+                                                    type="button"
+                                                    onClick={() => toggleBidang(b.id)}
+                                                    className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition ${
+                                                        checked
+                                                            ? 'bg-primary/10 border-primary text-primary'
+                                                            : 'bg-background border-border text-muted-foreground hover:text-foreground'
+                                                    }`}
+                                                >
+                                                    {checked ? '✓ ' : ''}{b.name}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    {form.errors.organization_ids && (
+                                        <p className="text-xs text-destructive">{form.errors.organization_ids}</p>
+                                    )}
+                                </div>
+                            )}
+
                             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                                <SelectNative
-                                    value={form.data.user_id}
-                                    onChange={(e) =>
-                                        form.setData('user_id', e.target.value)
-                                    }
-                                >
-                                    <option value="">Penerima...</option>
-                                    {users.map((user) => (
-                                        <option key={user.id} value={user.id}>
-                                            {user.name}
-                                        </option>
-                                    ))}
-                                </SelectNative>
+                                {form.data.target_mode === 'user' && (
+                                    <SelectNative
+                                        value={form.data.user_id}
+                                        onChange={(e) =>
+                                            form.setData('user_id', e.target.value)
+                                        }
+                                    >
+                                        <option value="">Pilih Penerima...</option>
+                                        {users.map((user) => (
+                                            <option key={user.id} value={user.id}>
+                                                {user.name}
+                                            </option>
+                                        ))}
+                                    </SelectNative>
+                                )}
                                 <SelectNative
                                     value={form.data.event}
                                     onChange={(e) =>
@@ -166,8 +275,8 @@ export default function NotificationsIndex({
                                     onChange={(e) =>
                                         form.setData('title', e.target.value)
                                     }
-                                    placeholder="Judul notifikasi..."
-                                    className="sm:col-span-2 lg:col-span-1"
+                                    placeholder="Judul notifikasi / peringatan..."
+                                    className={form.data.target_mode === 'user' ? 'sm:col-span-2 lg:col-span-1' : 'sm:col-span-2'}
                                 />
                             </div>
                             <Textarea
@@ -176,10 +285,10 @@ export default function NotificationsIndex({
                                     form.setData('message', e.target.value)
                                 }
                                 rows={2}
-                                placeholder="Isi pesan notifikasi..."
+                                placeholder="Isi pesan pengingat capaian, instruksi, atau notifikasi EWS..."
                             />
                             <Button type="submit" disabled={form.processing} className="w-full sm:w-auto">
-                                Kirim
+                                {form.processing ? 'Mengirim...' : 'Kirim Notifikasi'}
                             </Button>
                         </form>
                     </Card>
