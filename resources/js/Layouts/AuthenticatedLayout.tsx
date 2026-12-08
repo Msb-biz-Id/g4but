@@ -313,6 +313,13 @@ export default function Authenticated({
                     active: route().current('organizations*'),
                     show: canViewOrganizations,
                 },
+                {
+                    href: route('indicators.index'),
+                    label: 'Indikator Kinerja',
+                    icon: Target,
+                    active: route().current('indicators*'),
+                    show: canViewIndicators,
+                },
 
                 {
                     href: route('periods.index'),
