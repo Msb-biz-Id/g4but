@@ -49,7 +49,8 @@ class EvaluasiKinerjaVisualTest extends TestCase
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page
             ->component('Evaluations/Index')
-            ->has('sakip_pemda')
+            ->missing('sakip_pemda')
+            ->missing('pko_pemda')
             ->has('sakip_opd')
             ->where('year', 2025)
         );

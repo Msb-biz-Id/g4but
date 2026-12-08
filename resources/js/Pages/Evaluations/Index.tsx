@@ -103,14 +103,11 @@ interface OrganizationOption {
 interface Props extends PageProps {
     year: number;
     available_years: number[];
-    sakip_pemda: SakipItem;
     sakip_opd: SakipItem[];
-    pko_pemda: PkoEvaluationItem | null;
     pko_opd: PkoEvaluationItem | null;
     selected_opd_id: number;
     organizations: OrganizationOption[];
     can_manage: boolean;
-    can_manage_pemda?: boolean;
 }
 
 // ─── Format Helpers ────────────────────────────────────────────────────────────
@@ -249,14 +246,11 @@ export default function EvaluationsIndex({
     auth,
     year,
     available_years,
-    sakip_pemda,
     sakip_opd,
-    pko_pemda,
     pko_opd,
     selected_opd_id,
     organizations,
     can_manage,
-    can_manage_pemda = false,
 }: Props) {
     const { flash, appConfig } = usePage<PageProps>().props;
     const instansiName = appConfig?.instansiName || 'Pemerintah Daerah';
@@ -268,9 +262,6 @@ export default function EvaluationsIndex({
     const [selectedYear, setSelectedYear] = useState<number>(year);
     const [selectedOpd, setSelectedOpd] = useState<number>(selected_opd_id);
     const [opdSearch, setOpdSearch] = useState('');
-
-    // Sub-tab under PKO (Induk vs OPD)
-    const [pkoSubTab, setPkoSubTab] = useState<'pemda' | 'opd'>('opd');
 
     // Show Calculation Info
     const [showGuide, setShowGuide] = useState(false);
@@ -295,7 +286,6 @@ export default function EvaluationsIndex({
 
     // 3. PKO Indicator Modal (Create / Edit)
     const [pkoModalOpen, setPkoModalOpen] = useState(false);
-    const [pkoTargetType, setPkoTargetType] = useState<'pemda' | 'opd'>('opd');
     const [editingPkoIndicator, setEditingPkoIndicator] = useState<PkoIndicatorItem | null>(null);
     const [pkoSasaran, setPkoSasaran] = useState('');
     const [pkoIndikator, setPkoIndikator] = useState('');
@@ -351,9 +341,6 @@ export default function EvaluationsIndex({
     // Open SAKIP Edit / Input Modal
     const openSakipModal = (item?: SakipItem) => {
         if (item) {
-            if (item.organization_id === sakip_pemda.organization_id && !can_manage_pemda) {
-                return;
-            }
             setEditingOrgId(item.organization_id);
             setEditingOrgName(item.organization_name);
             setSakipPerencanaan(item.perencanaan);
@@ -361,35 +348,24 @@ export default function EvaluationsIndex({
             setSakipPelaporan(item.pelaporan);
             setSakipEvaluasiInternal(item.evaluasi_internal);
             setSakipStatus(item.status_evaluasi || 'Final');
+        } else if (organizations.length > 0) {
+            const firstOpd = organizations[0];
+            const opdItem = sakip_opd.find((o) => o.organization_id === firstOpd.id);
+            setEditingOrgId(firstOpd.id);
+            setEditingOrgName(opdItem?.organization_name || firstOpd.name);
+            setSakipPerencanaan(opdItem?.perencanaan || 0);
+            setSakipPengukuran(opdItem?.pengukuran || 0);
+            setSakipPelaporan(opdItem?.pelaporan || 0);
+            setSakipEvaluasiInternal(opdItem?.evaluasi_internal || 0);
+            setSakipStatus(opdItem?.status_evaluasi || 'Final');
         } else {
-            // Default to Pemda or first OPD
-            if (can_manage_pemda) {
-                setEditingOrgId(sakip_pemda.organization_id);
-                setEditingOrgName(sakip_pemda.organization_name);
-                setSakipPerencanaan(sakip_pemda.perencanaan);
-                setSakipPengukuran(sakip_pemda.pengukuran);
-                setSakipPelaporan(sakip_pemda.pelaporan);
-                setSakipEvaluasiInternal(sakip_pemda.evaluasi_internal);
-                setSakipStatus(sakip_pemda.status_evaluasi || 'Final');
-            } else if (organizations.length > 0) {
-                const firstOpd = organizations[0];
-                const opdItem = sakip_opd.find((o) => o.organization_id === firstOpd.id);
-                setEditingOrgId(firstOpd.id);
-                setEditingOrgName(opdItem?.organization_name || firstOpd.name);
-                setSakipPerencanaan(opdItem?.perencanaan || 0);
-                setSakipPengukuran(opdItem?.pengukuran || 0);
-                setSakipPelaporan(opdItem?.pelaporan || 0);
-                setSakipEvaluasiInternal(opdItem?.evaluasi_internal || 0);
-                setSakipStatus(opdItem?.status_evaluasi || 'Final');
-            } else {
-                setEditingOrgId(0);
-                setEditingOrgName('');
-                setSakipPerencanaan(0);
-                setSakipPengukuran(0);
-                setSakipPelaporan(0);
-                setSakipEvaluasiInternal(0);
-                setSakipStatus('Final');
-            }
+            setEditingOrgId(0);
+            setEditingOrgName('');
+            setSakipPerencanaan(0);
+            setSakipPengukuran(0);
+            setSakipPelaporan(0);
+            setSakipEvaluasiInternal(0);
+            setSakipStatus('Final');
         }
         setSakipModalOpen(true);
     };
@@ -406,9 +382,6 @@ export default function EvaluationsIndex({
     // Submit SAKIP (Create / Update)
     const submitSakip = (e: React.FormEvent) => {
         e.preventDefault();
-        if (editingOrgId === sakip_pemda.organization_id && !can_manage_pemda) {
-            return;
-        }
         router.post(
             route('evaluations.sakip.save'),
             {
@@ -430,9 +403,6 @@ export default function EvaluationsIndex({
     // Delete SAKIP Evaluation (Reset)
     const deleteSakip = (evaluationId?: number | null) => {
         if (!evaluationId) return;
-        if (evaluationId === sakip_pemda.evaluation_id && !can_manage_pemda) {
-            return;
-        }
         setDeleteSakipId(evaluationId);
         setIsDeleteSakipOpen(true);
     };
@@ -451,9 +421,6 @@ export default function EvaluationsIndex({
 
     // Open Upload LHE Modal
     const openUploadLhe = (orgId: number, orgName: string) => {
-        if (orgId === sakip_pemda.organization_id && !can_manage_pemda) {
-            return;
-        }
         setLheTargetOrg({ id: orgId, name: orgName });
         setLheFile(null);
         setLheModalOpen(true);
@@ -463,9 +430,6 @@ export default function EvaluationsIndex({
     const submitLhe = (e: React.FormEvent) => {
         e.preventDefault();
         if (!lheTargetOrg || !lheFile) return;
-        if (lheTargetOrg.id === sakip_pemda.organization_id && !can_manage_pemda) {
-            return;
-        }
 
         const formData = new FormData();
         formData.append('organization_id', String(lheTargetOrg.id));
@@ -484,11 +448,7 @@ export default function EvaluationsIndex({
     };
 
     // Open PKO Modal (Create / Edit)
-    const openPkoModal = (type: 'pemda' | 'opd', item?: PkoIndicatorItem) => {
-        if (type === 'pemda' && !can_manage_pemda) {
-            return;
-        }
-        setPkoTargetType(type);
+    const openPkoModal = (item?: PkoIndicatorItem) => {
         if (item) {
             setEditingPkoIndicator(item);
             setPkoSasaran(item.sasaran);
@@ -506,8 +466,7 @@ export default function EvaluationsIndex({
             setPkoRealisasi(0);
 
             // Auto lookup SAKIP predikat for default koreksi
-            const targetOrgId = type === 'pemda' ? sakip_pemda.organization_id : selectedOpd;
-            const refSakip = type === 'pemda' ? sakip_pemda : sakip_opd.find((o) => o.organization_id === targetOrgId);
+            const refSakip = sakip_opd.find((o) => o.organization_id === selectedOpd);
             const autoRate = refSakip ? getKoreksiAkipRate(refSakip.predikat) : 20;
             setPkoKoreksiManual(autoRate);
         }
@@ -562,9 +521,6 @@ export default function EvaluationsIndex({
 
     // Delete PKO Indicator
     const deletePkoIndicator = (indicatorId: number) => {
-        if (pkoSubTab === 'pemda' && !can_manage_pemda) {
-            return;
-        }
         setDeletePkoId(indicatorId);
         setIsDeletePkoOpen(true);
     };
@@ -582,8 +538,8 @@ export default function EvaluationsIndex({
     };
 
     const selectedOpdObj = organizations.find((o) => o.id === selectedOpd);
-    const currentPko = pkoSubTab === 'pemda' ? pko_pemda : pko_opd;
-    const canManagePko = pkoSubTab === 'pemda' ? can_manage_pemda : can_manage;
+    const currentPko = pko_opd;
+    const canManagePko = can_manage;
 
     return (
         <AuthenticatedLayout header="Evaluasi Kinerja">
@@ -648,7 +604,7 @@ export default function EvaluationsIndex({
                                     </Button>
                                 ) : (
                                     <Button
-                                        onClick={() => openPkoModal(pkoSubTab)}
+                                        onClick={() => openPkoModal()}
                                         className="gap-1.5 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs flex-1 sm:flex-initial justify-center whitespace-nowrap"
                                     >
                                         <Plus className="h-4 w-4" />
@@ -700,147 +656,7 @@ export default function EvaluationsIndex({
                     {activeTab === 'sakip' && (
                         <div className="space-y-6">
 
-                            {/* Card 1: SAKIP Pemerintah Daerah (jika tersedia) */}
-                            {sakip_pemda && (
-                            <Card className="overflow-hidden border-slate-200 dark:border-slate-800 shadow-xs">
-                                <CardHeader className="bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 py-3.5 px-4 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                    <div>
-                                        <CardTitle className="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                                            <Building2 className="h-4 w-4 text-blue-600 shrink-0" />
-                                            <span>SAKIP Pemerintah Daerah</span>
-                                        </CardTitle>
-                                        <CardDescription className="text-xs mt-0.5">
-                                            Hasil evaluasi akuntabilitas kinerja {instansiName} Tahun Anggaran {selectedYear}.
-                                        </CardDescription>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 w-full sm:w-auto">
-                                        {can_manage_pemda && (
-                                            <Button
-                                                size="sm"
-                                                variant="outline"
-                                                onClick={() => openSakipModal(sakip_pemda)}
-                                                className="h-8 text-xs font-semibold gap-1.5 flex-1 sm:flex-initial justify-center whitespace-nowrap"
-                                            >
-                                                <Pencil className="h-3.5 w-3.5" />
-                                                <span>Edit Nilai SAKIP</span>
-                                            </Button>
-                                        )}
-                                        <a
-                                            href={route('evaluations.export-sakip-pdf', { year: selectedYear })}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-md border border-border bg-background text-xs font-medium text-foreground hover:bg-accent hover:text-accent-foreground transition-colors shrink-0 flex-1 sm:flex-initial whitespace-nowrap"
-                                        >
-                                            <FileDown className="h-3.5 w-3.5" />
-                                            <span>Download PDF SAKIP</span>
-                                        </a>
-                                    </div>
-                                </CardHeader>
-
-                                <CardContent className="p-0">
-                                    <div className="overflow-x-auto scrollbar-thin">
-                                        <table className="w-full text-left text-xs border-collapse min-w-[850px]">
-                                            <thead className="bg-slate-100/70 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700">
-                                                <tr>
-                                                    <th className="px-3 py-2.5 text-center w-12">No</th>
-                                                    <th className="px-4 py-2.5">Pemerintah Daerah</th>
-                                                    <th className="px-3 py-2.5 text-right">Perencanaan (30)</th>
-                                                    <th className="px-3 py-2.5 text-right">Pengukuran (30)</th>
-                                                    <th className="px-3 py-2.5 text-right">Pelaporan (15)</th>
-                                                    <th className="px-3 py-2.5 text-right">Evaluasi Internal (25)</th>
-                                                    <th className="px-3 py-2.5 text-right font-black text-slate-900 dark:text-white">Nilai SAKIP</th>
-                                                    <th className="px-3 py-2.5 text-center w-20">Predikat</th>
-                                                    <th className="px-3 py-2.5 text-center w-28">Status Evaluasi</th>
-                                                    <th className="px-3 py-2.5 text-center w-36">Dokumen LHE</th>
-                                                    {can_manage_pemda && <th className="px-3 py-2.5 text-center w-20">Aksi</th>}
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                                                <tr className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
-                                                    <td className="px-3 py-3 text-center font-medium text-slate-500">1</td>
-                                                    <td className="px-4 py-3 font-bold text-slate-900 dark:text-white text-sm">
-                                                        {sakip_pemda.organization_name}
-                                                    </td>
-                                                    <td className="px-3 py-3 text-right font-mono font-medium text-slate-700 dark:text-slate-300">
-                                                        {formatNumberId(sakip_pemda.perencanaan)}
-                                                    </td>
-                                                    <td className="px-3 py-3 text-right font-mono font-medium text-slate-700 dark:text-slate-300">
-                                                        {formatNumberId(sakip_pemda.pengukuran)}
-                                                    </td>
-                                                    <td className="px-3 py-3 text-right font-mono font-medium text-slate-700 dark:text-slate-300">
-                                                        {formatNumberId(sakip_pemda.pelaporan)}
-                                                    </td>
-                                                    <td className="px-3 py-3 text-right font-mono font-medium text-slate-700 dark:text-slate-300">
-                                                        {formatNumberId(sakip_pemda.evaluasi_internal)}
-                                                    </td>
-                                                    <td className="px-3 py-3 text-right font-mono font-black text-sm text-blue-700 dark:text-blue-400">
-                                                        {formatNumberId(sakip_pemda.nilai)}
-                                                    </td>
-                                                    <td className="px-3 py-3 text-center">
-                                                        {getSakipBadge(sakip_pemda.predikat)}
-                                                    </td>
-                                                    <td className="px-3 py-3 text-center">
-                                                        {getStatusEvaluasiBadge(sakip_pemda.status_evaluasi, 'sm')}
-                                                    </td>
-                                                    <td className="px-3 py-3 text-center">
-                                                        <div className="flex items-center justify-center gap-1.5">
-                                                            {sakip_pemda.lhe_file_url ? (
-                                                                <a
-                                                                    href={sakip_pemda.lhe_file_url}
-                                                                    target="_blank"
-                                                                    rel="noreferrer"
-                                                                    className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-bold"
-                                                                    title="Unduh Dokumen LHE"
-                                                                >
-                                                                    <FileText className="h-4 w-4" />
-                                                                    <span>LHE</span>
-                                                                </a>
-                                                            ) : (
-                                                                <span className="text-[11px] text-slate-400 italic">Belum ada</span>
-                                                            )}
-                                                            {can_manage_pemda && (
-                                                                <button
-                                                                    onClick={() => openUploadLhe(sakip_pemda.organization_id, sakip_pemda.organization_name)}
-                                                                    className="p-1 text-slate-400 hover:text-blue-600 rounded transition"
-                                                                    title="Upload Dokumen LHE"
-                                                                >
-                                                                    <Upload className="h-3.5 w-3.5" />
-                                                                </button>
-                                                            )}
-                                                        </div>
-                                                    </td>
-                                                    {can_manage_pemda && (
-                                                        <td className="px-3 py-3 text-center">
-                                                            <div className="flex items-center justify-center gap-1">
-                                                                <button
-                                                                    onClick={() => openSakipModal(sakip_pemda)}
-                                                                    className="p-1 text-slate-500 hover:text-blue-600 rounded transition"
-                                                                    title="Edit Nilai"
-                                                                >
-                                                                    <Pencil className="h-3.5 w-3.5" />
-                                                                </button>
-                                                                {sakip_pemda.evaluation_id && (
-                                                                    <button
-                                                                        onClick={() => deleteSakip(sakip_pemda.evaluation_id)}
-                                                                        className="p-1 text-slate-400 hover:text-rose-600 rounded transition"
-                                                                        title="Hapus / Reset"
-                                                                    >
-                                                                        <Trash2 className="h-3.5 w-3.5" />
-                                                                    </button>
-                                                                )}
-                                                            </div>
-                                                        </td>
-                                                    )}
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            )}
-
-                            {/* Card 2: SAKIP Perangkat Daerah (OPD) */}
+                            {/* SAKIP Perangkat Daerah (OPD) */}
                             <Card className="overflow-hidden border-slate-200 dark:border-slate-800 shadow-xs">
                                 <CardHeader className="bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 py-3.5 px-4 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                     <div>
@@ -935,7 +751,7 @@ export default function EvaluationsIndex({
                                                                     ) : (
                                                                         <span className="text-[10px] text-slate-400 italic">-</span>
                                                                     )}
-                                                                    {can_manage && (can_manage_pemda || organizations.some((o) => o.id === row.organization_id)) && (
+                                                                    {can_manage && organizations.some((o) => o.id === row.organization_id) && (
                                                                         <button
                                                                             onClick={() => openUploadLhe(row.organization_id, row.organization_name)}
                                                                             className="p-1 text-slate-400 hover:text-blue-600 rounded transition"
@@ -948,7 +764,7 @@ export default function EvaluationsIndex({
                                                             </td>
                                                             {can_manage && (
                                                                 <td className="px-3 py-2.5 text-center">
-                                                                    {(can_manage_pemda || organizations.some((o) => o.id === row.organization_id)) ? (
+                                                                    {organizations.some((o) => o.id === row.organization_id) ? (
                                                                         <div className="flex items-center justify-center gap-1">
                                                                             <button
                                                                                 onClick={() => openSakipModal(row)}
@@ -1165,7 +981,7 @@ export default function EvaluationsIndex({
                                     {canManagePko && (
                                         <Button
                                             size="sm"
-                                            onClick={() => openPkoModal('opd')}
+                                            onClick={() => openPkoModal()}
                                             className="h-8 text-xs font-semibold gap-1.5 bg-blue-700 hover:bg-blue-800 text-white w-full sm:w-auto justify-center whitespace-nowrap"
                                         >
                                             <Plus className="h-3.5 w-3.5" />
@@ -1211,7 +1027,7 @@ export default function EvaluationsIndex({
                                                                 {canManagePko && (
                                                                     <Button
                                                                         size="sm"
-                                                                        onClick={() => openPkoModal('opd')}
+                                                                        onClick={() => openPkoModal()}
                                                                         className="h-8 text-xs font-semibold gap-1.5 bg-blue-700 hover:bg-blue-800 text-white mt-1"
                                                                     >
                                                                         <Plus className="h-3.5 w-3.5" />
@@ -1264,7 +1080,7 @@ export default function EvaluationsIndex({
                                                                 <td className="px-2 py-2 text-center">
                                                                     <div className="flex items-center justify-center gap-1">
                                                                         <button
-                                                                            onClick={() => openPkoModal(pkoSubTab, ind)}
+                                                                            onClick={() => openPkoModal(ind)}
                                                                             className="p-1 text-slate-500 hover:text-blue-600 rounded transition"
                                                                             title="Edit Indikator"
                                                                         >
@@ -1496,22 +1312,13 @@ export default function EvaluationsIndex({
                                 onChange={(val) => {
                                     const id = Number(val);
                                     setEditingOrgId(id);
-                                    if (id === sakip_pemda.organization_id) {
-                                        setEditingOrgName(sakip_pemda.organization_name);
-                                        setSakipPerencanaan(sakip_pemda.perencanaan);
-                                        setSakipPengukuran(sakip_pemda.pengukuran);
-                                        setSakipPelaporan(sakip_pemda.pelaporan);
-                                        setSakipEvaluasiInternal(sakip_pemda.evaluasi_internal);
-                                        setSakipStatus(sakip_pemda.status_evaluasi || 'Final');
-                                    } else {
-                                        const opdItem = sakip_opd.find((o) => o.organization_id === id);
-                                        setEditingOrgName(opdItem?.organization_name || '');
-                                        setSakipPerencanaan(opdItem?.perencanaan || 0);
-                                        setSakipPengukuran(opdItem?.pengukuran || 0);
-                                        setSakipPelaporan(opdItem?.pelaporan || 0);
-                                        setSakipEvaluasiInternal(opdItem?.evaluasi_internal || 0);
-                                        setSakipStatus(opdItem?.status_evaluasi || 'Final');
-                                    }
+                                    const opdItem = sakip_opd.find((o) => o.organization_id === id);
+                                    setEditingOrgName(opdItem?.organization_name || '');
+                                    setSakipPerencanaan(opdItem?.perencanaan || 0);
+                                    setSakipPengukuran(opdItem?.pengukuran || 0);
+                                    setSakipPelaporan(opdItem?.pelaporan || 0);
+                                    setSakipEvaluasiInternal(opdItem?.evaluasi_internal || 0);
+                                    setSakipStatus(opdItem?.status_evaluasi || 'Final');
                                 }}
                                 options={organizations.map((org) => ({
                                     value: org.id,

@@ -43,13 +43,11 @@ class EvaluationController extends Controller
         $this->authorize('view-evaluations');
 
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
         $canManage = $isOpdAdmin
-            || $user->hasRole('Admin Sekretariat')
-            || $user->hasRole('Admin Bidang')
+            || $user->hasPermission('evaluation:manage')
             || $user->can('manage-evaluations');
-        $canManagePemda = false;
 
         $defaultYear = (int) (PlanningPeriod::where('status', 'active')->value('year')
             ?? PlanningPeriod::orderByDesc('year')->value('year')
@@ -75,8 +73,6 @@ class EvaluationController extends Controller
         rsort($availableYears);
         $availableYears = array_values(array_unique($availableYears));
 
-        $sakipPemdaData = null;
-
         // SAKIP OPD / Unit (OPD Induk, Sekretariat, Bidang)
         $opdList = Organization::query()
             ->whereIn('type', ['opd', 'sekretariat', 'bidang'])
@@ -97,9 +93,6 @@ class EvaluationController extends Controller
             $ev = $evaluationsOpd->get($opd->id);
             $sakipOpdData[] = $this->formatSakipItem($opd, $ev, $idx + 1);
         }
-
-        // PKO agregat (tidak digunakan dalam Rumah Besar OPD)
-        $pkoPemda = null;
 
         // PKO Unit (OPD / Sekretariat / Bidang)
         $defaultOpd = $opdList->first();
@@ -129,9 +122,7 @@ class EvaluationController extends Controller
         return Inertia::render('Evaluations/Index', [
             'year' => $year,
             'available_years' => $availableYears,
-            'sakip_pemda' => $sakipPemdaData,
             'sakip_opd' => $sakipOpdData,
-            'pko_pemda' => $pkoPemda,
             'pko_opd' => $pkoOpd,
             'selected_opd_id' => $selectedOpdId,
             'evaluations' => $evaluations,
@@ -139,7 +130,6 @@ class EvaluationController extends Controller
             'periods' => PlanningPeriod::query()->orderByDesc('year')->get(['id', 'code', 'name', 'year']),
             'organizations' => $opdList,
             'can_manage' => $canManage,
-            'can_manage_pemda' => $canManagePemda,
         ]);
     }
 
@@ -483,7 +473,7 @@ class EvaluationController extends Controller
         $this->authorize('view-evaluations');
 
         $user = request()->user();
-        $hasOpdWideAccess = $user && ($user->isOpdAdmin() || $user->isLeadership());
+        $hasOpdWideAccess = $user && ($user->isOpdAdmin() || $user->isLeadership() || $user->isKasubbagProgram());
 
         if (! $hasOpdWideAccess) {
             $accessibleOrgIds = $this->authorization->accessibleOrganizationIds($user);
