@@ -30,7 +30,9 @@ Dokumen rencana kerja (*action plan*) ini merangkum seluruh penyesuaian sistem, 
 | | Realisasi Kinerja PD | **RENAME** | **Realisasi IKU PUPR** | Ubah label menu; hak akses input diberikan kepada Sekretariat dan seluruh Kepala Bidang pemilik indikator. |
 | | Realisasi Unit Kinerja | **UPDATE RBAC** | Realisasi Unit Kinerja | Penginput: Sekretariat dan seluruh Kepala Bidang pemilik indikator. |
 | | Monitoring Rencana Aksi & Anggaran | **UPDATE RBAC** | Monitoring Rencana Aksi & Monitoring Realisasi Anggaran | Penginput: Sekretariat dan seluruh Kepala Bidang pemilik indikator. |
-| **C. Pelaporan Kinerja** | Laporan Kinerja Unit Kerja | **TAMBAH (BARU)** | **Laporan Kinerja Unit Kerja** | • Adopsi struktur format LKIP Perangkat Daerah.<br>• Tambahan fitur multi-upload foto/gambar dokumentasi kegiatan.<br>• Field input deskripsi/informasi keterangan.<br>• Penginput: Sekretariat dan seluruh Kepala Bidang. |
+| **C. Pelaporan Kinerja** | LKIP Pemerintah Daerah | **HAPUS** | *- (Dihapus)* | Dihapus karena bukan kewenangan dinas; modul pelaporan hanya menggunakan LKIP Perangkat Daerah. |
+| | LKIP Perangkat Daerah | **UPDATE RBAC** | **LKIP Perangkat Daerah** | Pengelola utama (upload/kelola/hapus): **Kasubbag Program**; Kepala Dinas, Sekretaris, Kepala Bidang, Kasubbag Keuangan, dan Kasubbag Umum bersifat *View*. |
+| | Laporan Kinerja Unit Kerja | **TAMBAH (BARU)** | **Laporan Kinerja Unit Kerja** | • Adopsi struktur format LKIP Perangkat Daerah.<br>• Tambahan fitur multi-upload foto/gambar dokumentasi kegiatan.<br>• Field input deskripsi/informasi keterangan.<br>• Penginput: Sekretariat dan seluruh Kepala Bidang. |
 | **D. Evaluasi Kinerja** | Evaluasi SAKIP Pemerintah Daerah | **HAPUS** | *- (Dihapus)* | Dihapus karena bukan kewenangan dinas. |
 | | PKO Pemerintah Daerah | **HAPUS** | *- (Dihapus)* | Dihapus karena bukan kewenangan dinas. |
 | | Evaluasi SAKIP Perangkat Daerah | **UPDATE FITUR** | Evaluasi SAKIP Perangkat Daerah | Fokus pada pengelolaan data hasil evaluasi dan catatan rekomendasi (Kasubbag Program). |
@@ -153,7 +155,7 @@ Untuk mempermudah manajemen peran tanpa merombak kode program (*hardcoded*), sis
 ```
 [Sprint 1] Database Migration, Menu Refactoring & Dynamic RBAC Setup
  ├── Hapus/drop akun seksi/subseksi; pertahankan akun 4 Bidang teknis (Cipta Karya, Bina Marga, SDA, Penataan Ruang)
- ├── Soft delete / Remove 4 menu tingkat Pemda & RKT
+ ├── Soft delete / Remove 5 menu tingkat Pemda (RKPD, RPJMD, LKIP Pemda, SAKIP Pemda, PKO Pemda) & RKT
  ├── Rename 'Realisasi Kinerja PD' -> 'Realisasi IKU PUPR'
  ├── Implementasi skema RBAC Dinamis (tabel modul, permission, & GUI role manager)
  └── Penerapan Data Scoping Middleware (isolasi transaksi per unit kerja / bidang)
@@ -178,7 +180,7 @@ Untuk mempermudah manajemen peran tanpa merombak kode program (*hardcoded*), sis
 
 ## 6. Kriteria Keberhasilan (Acceptance Criteria)
 
-1. Tidak ada lagi menu/submenu kewenangan Pemda (RKPD, RKT, RPJMD, SAKIP Pemda, PKO Pemda) yang muncul pada navigasi akun Dinas PUPR.
+1. Tidak ada lagi menu/submenu kewenangan Pemda (RKPD, RKT, RPJMD, LKIP Pemda, SAKIP Pemda, PKO Pemda) yang muncul pada navigasi akun Dinas PUPR.
 2. Seluruh akun seksi/subseksi berhasil dihapus dari database, sedangkan **seluruh akun 4 Bidang teknis (Bidang Cipta Karya, Bidang Bina Marga, Bidang Sumber Daya Air, dan Bidang Penataan Ruang) tetap aktif dan dapat login**.
 3. Sistem RBAC telah beralih menjadi dinamis per fitur/modul dengan dukungan antarmuka GUI untuk Administrator mengelola hak akses sewaktu-waktu.
 4. Isolasi data (*Data Scoping*) berjalan optimal: Kepala Bidang hanya dapat menginput, memperbarui, dan mengelola capaian rencana aksi, realisasi IKU, dan laporan kinerja milik bidangnya masing-masing.

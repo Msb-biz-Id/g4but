@@ -2306,9 +2306,11 @@ export default function AnalyticsIndex({
         let exportType = customType ?? activeTab;
         if (!customType) {
             if (activeTab === 'sakip_docs') {
-                exportType = sakipDocView === 'pemda' ? ('sakip_docs_pemda' as any) : ('sakip_docs_opd' as any);
+                exportType = 'sakip_docs_opd' as any;
+            } else if (activeTab === 'sakip_pemda') {
+                exportType = 'sakip_eval' as any;
             } else if (activeTab === 'pko') {
-                exportType = pkoSubView === 'pemda' ? ('pko_pemda' as any) : ('pko_opd' as any);
+                exportType = 'pko_opd' as any;
             } else if (activeTab === 'opd') {
                 exportType = 'opd_ranking' as any;
             } else if (activeTab === 'action_plans') {
@@ -2685,7 +2687,7 @@ export default function AnalyticsIndex({
                                                 placeholder="Cari dokumen..."
                                             />
                                             <a
-                                                href={getExportUrl('sakip_docs_pemda')}
+                                                href={getExportUrl('sakip_docs_opd')}
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary text-white hover:bg-primary/90 shadow-2xs cursor-pointer transition"
@@ -3620,7 +3622,7 @@ export default function AnalyticsIndex({
                                             <span>{copied ? 'Tersalin!' : 'Salin Tabel'}</span>
                                         </button>
                                         <a
-                                            href={getExportUrl('sakip_pemda')}
+                                            href={getExportUrl('sakip_eval')}
                                             target="_blank"
                                             rel="noreferrer"
                                             title={`Download PDF Evaluasi SAKIP OPD Tahun ${evalYear}`}
@@ -4286,7 +4288,7 @@ export default function AnalyticsIndex({
                                                     <span>{copied ? 'Tersalin!' : 'Salin Tabel (Excel)'}</span>
                                                 </button>
                                                 <a
-                                                    href={getExportUrl('pko_pemda')}
+                                                    href={getExportUrl('pko_opd')}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded bg-amber-600 text-white hover:bg-amber-700 shadow-2xs cursor-pointer"
