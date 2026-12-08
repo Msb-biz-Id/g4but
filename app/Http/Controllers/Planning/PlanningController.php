@@ -674,13 +674,17 @@ class PlanningController extends Controller
             || $user->hasPermission('planning:approve')
             || $user->hasPermission('agreement:approve');
 
+        $canManage = $user && $user->can('manage-agreements');
+
         return Inertia::render('Planning/Agreements', compact(
-            'agreements', 'organizations', 'periods', 'indicators', 'filters', 'canApprove'
+            'agreements', 'organizations', 'periods', 'indicators', 'filters', 'canApprove', 'canManage'
         ));
     }
 
     public function storeAgreement(Request $request): RedirectResponse
     {
+        $this->authorize('manage-agreements');
+
         $data = $request->validate([
             'organization_id' => 'required|exists:organizations,id',
             'performance_period_id' => 'required|exists:performance_periods,id',
@@ -717,6 +721,7 @@ class PlanningController extends Controller
 
     public function updateAgreement(Request $request, Agreement $agreement): RedirectResponse
     {
+        $this->authorize('manage-agreements');
         $agreement->ensureNotLocked();
 
         $this->authorization->canAccessOrganization($request->user(), (int) $agreement->organization_id)
@@ -866,6 +871,7 @@ class PlanningController extends Controller
 
     public function uploadAgreement(Request $request, Agreement $agreement): RedirectResponse
     {
+        $this->authorize('manage-agreements');
         $agreement->ensureNotLocked();
         $this->authorization->canAccessOrganization($request->user(), (int) $agreement->organization_id)
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
@@ -909,6 +915,7 @@ class PlanningController extends Controller
 
     public function destroyAgreement(Agreement $agreement): RedirectResponse
     {
+        $this->authorize('manage-agreements');
         $agreement->ensureNotLocked();
         $this->authorization->canAccessOrganization(Auth::user(), (int) $agreement->organization_id)
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
@@ -1187,7 +1194,7 @@ class PlanningController extends Controller
             'active_period' => $periods->first()?->year ?? date('Y'),
         ];
 
-        $canCreate = $isOpdAdmin || ($user && $user->roles()->whereIn('name', ['Admin OPD', 'Kepala OPD'])->exists());
+        $canCreate = $user && $user->can('manage-trees');
 
         return Inertia::render('Planning/TreesIndex', compact(
             'trees', 'stats', 'organizations', 'periods', 'indicators', 'treeLevels', 'filters', 'canCreate', 'isOpdAdmin'
@@ -1340,8 +1347,9 @@ class PlanningController extends Controller
 
     public function storeTree(Request $request): RedirectResponse
     {
+        $this->authorize('manage-trees');
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $user ? $this->authorization->accessibleOrganizationIds($user) : [];
 
         $data = $request->validate([
@@ -1385,8 +1393,9 @@ class PlanningController extends Controller
 
     public function updateTree(Request $request, PlanningTree $tree): RedirectResponse
     {
+        $this->authorize('manage-trees');
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $user ? $this->authorization->accessibleOrganizationIds($user) : [];
 
         if (! $isOpdAdmin && ! in_array((int) $tree->organization_id, $accessibleOrgIds, true)) {
@@ -1419,8 +1428,9 @@ class PlanningController extends Controller
 
     public function destroyTree(Request $request, PlanningTree $tree): RedirectResponse
     {
+        $this->authorize('manage-trees');
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $user ? $this->authorization->accessibleOrganizationIds($user) : [];
 
         if (! $isOpdAdmin && ! in_array((int) $tree->organization_id, $accessibleOrgIds, true)) {
@@ -1539,15 +1549,18 @@ class PlanningController extends Controller
         $treeLevels = ['tujuan' => 'Tujuan', 'sasaran' => 'Sasaran', 'program' => 'Program', 'kegiatan' => 'Kegiatan'];
         $filters = $request->only(['period', 'per_page']);
 
+        $canManage = $user && $user->can('manage-trees');
+
         return Inertia::render('Planning/Cascading', compact(
-            'relations', 'organizations', 'periods', 'trees', 'treeLevels', 'filters'
+            'relations', 'organizations', 'periods', 'trees', 'treeLevels', 'filters', 'canManage'
         ));
     }
 
     public function storeCascading(Request $request): RedirectResponse
     {
+        $this->authorize('manage-trees');
         $user = $request->user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $user ? $this->authorization->accessibleOrganizationIds($user) : [];
 
         $data = $request->validate([
@@ -1577,9 +1590,10 @@ class PlanningController extends Controller
 
     public function destroyCascading(CascadingRelation $cascading): RedirectResponse
     {
+        $this->authorize('manage-trees');
         /** @var User|null $user */
         $user = Auth::user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $user ? $this->authorization->accessibleOrganizationIds($user) : [];
 
         if (! $isOpdAdmin) {
@@ -1628,13 +1642,17 @@ class PlanningController extends Controller
         $relationTypes = ['support' => 'Dukungan', 'dependency' => 'Ketergantungan', 'coordination' => 'Koordinasi'];
         $filters = $request->only(['period', 'per_page']);
 
+        $canManage = $user && $user->can('manage-risks');
+
         return Inertia::render('Planning/Crosscutting', compact(
-            'relations', 'organizations', 'periods', 'indicators', 'relationTypes', 'filters'
+            'relations', 'organizations', 'periods', 'indicators', 'relationTypes', 'filters', 'canManage'
         ));
     }
 
     public function storeCrosscutting(Request $request): RedirectResponse
     {
+        $this->authorize('manage-risks');
+
         $data = $request->validate([
             'performance_period_id' => 'required|exists:performance_periods,id',
             'indicator_id' => 'required|exists:indicators,id',
@@ -1656,9 +1674,10 @@ class PlanningController extends Controller
 
     public function destroyCrosscutting(CrosscuttingRelation $crosscutting): RedirectResponse
     {
+        $this->authorize('manage-risks');
         /** @var User|null $user */
         $user = Auth::user();
-        $isOpdAdmin = $user && $user->isOpdAdmin();
+        $isOpdAdmin = $user && ($user->isOpdAdmin() || $user->isKasubbagProgram());
         $accessibleOrgIds = $user ? $this->authorization->accessibleOrganizationIds($user) : [];
 
         if (! $isOpdAdmin && ! in_array((int) $crosscutting->organization_id, $accessibleOrgIds, true) && ! in_array((int) $crosscutting->related_organization_id, $accessibleOrgIds, true)) {
@@ -1714,14 +1733,18 @@ class PlanningController extends Controller
         $riskLevelOptions = ['low' => 'Rendah', 'medium' => 'Sedang', 'high' => 'Tinggi', 'critical' => 'Kritis'];
         $riskStatuses = ['open' => 'Open', 'monitored' => 'Monitored', 'mitigated' => 'Dimitigasi', 'closed' => 'Closed'];
 
+        $canManage = $user && $user->can('manage-risks');
+
         return Inertia::render('Planning/Risks', compact(
             'risks', 'organizations', 'periods', 'indicators', 'filters',
-            'riskLevels', 'riskLevelOptions', 'riskStatuses'
+            'riskLevels', 'riskLevelOptions', 'riskStatuses', 'canManage'
         ));
     }
 
     public function storeRisk(Request $request): RedirectResponse
     {
+        $this->authorize('manage-risks');
+
         $data = $request->validate([
             'organization_id' => 'required|exists:organizations,id',
             'performance_period_id' => 'required|exists:performance_periods,id',
@@ -1756,6 +1779,8 @@ class PlanningController extends Controller
 
     public function updateRisk(Request $request, Risk $risk): RedirectResponse
     {
+        $this->authorize('manage-risks');
+
         $this->authorization->canAccessOrganization($request->user(), (int) $risk->organization_id)
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
 
@@ -1793,6 +1818,8 @@ class PlanningController extends Controller
 
     public function destroyRisk(Risk $risk): RedirectResponse
     {
+        $this->authorize('manage-risks');
+
         $this->authorization->canAccessOrganization(Auth::user(), (int) $risk->organization_id)
             ?: abort(403, 'Di luar lingkup organisasi Anda.');
 

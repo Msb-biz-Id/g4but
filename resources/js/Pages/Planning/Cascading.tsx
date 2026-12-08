@@ -85,6 +85,7 @@ interface CascadingProps {
  period?: string;
  per_page?: number | string;
  };
+ canManage?: boolean;
 }
 
 function CascadingModal({ isOpen, onClose, periods, trees, treeLevels }: { isOpen: boolean; onClose: () => void; periods: Period[]; trees: TreeOption[]; treeLevels: Record<string, string> }) {
@@ -192,7 +193,7 @@ function CascadingModal({ isOpen, onClose, periods, trees, treeLevels }: { isOpe
  );
 }
 
-export default function Cascading({ relations, organizations, periods, trees, treeLevels, filters }: CascadingProps) {
+export default function Cascading({ relations, organizations, periods, trees, treeLevels, filters, canManage = false }: CascadingProps) {
  const [isModalOpen, setIsModalOpen] = useState(false);
  const [deleteCascadingId, setDeleteCascadingId] = useState<number | null>(null);
 
@@ -235,10 +236,12 @@ export default function Cascading({ relations, organizations, periods, trees, tr
  ))}
  </SelectNative>
 
+ {canManage && (
  <Button onClick={() => setIsModalOpen(true)} className="w-full sm:w-auto justify-center">
  <Plus className="size-4 mr-2" />
  Tambah
  </Button>
+ )}
  </div>
  </CardHeader>
 
@@ -289,6 +292,7 @@ export default function Cascading({ relations, organizations, periods, trees, tr
  {relation.description || '-'}
  </TableCell>
  <TableCell className="text-right">
+ {canManage ? (
  <Button
  variant="ghost"
  size="icon"
@@ -296,6 +300,9 @@ export default function Cascading({ relations, organizations, periods, trees, tr
  >
  <Trash2 className="size-4 text-rose-500" />
  </Button>
+ ) : (
+ <span className="text-xs text-muted-foreground">View only</span>
+ )}
  </TableCell>
  </TableRow>
  ))

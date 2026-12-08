@@ -152,7 +152,10 @@ class AuthorizationService
         Gate::define('reject-planning-docs', fn (User $user) => $user->isLeadership() || $user->isOpdAdmin() || $user->hasPermission('planning:approve'));
         Gate::define('lock-planning-docs', fn (User $user) => $user->isLeadership() || $user->isOpdAdmin() || $user->hasPermission('planning:approve'));
 
-        // Performance Agreements
+        // Performance Agreements, Trees & Risks (Pengelola Utama: Kasubbag Program / Admin)
+        Gate::define('manage-agreements', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('agreement:manage'));
+        Gate::define('manage-trees', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('performance_node:manage'));
+        Gate::define('manage-risks', fn (User $user) => $user->isOpdAdmin() || $user->hasPermission('risk:manage'));
         Gate::define('approve-agreements', fn (User $user) => $user->isLeadership() || $user->isOpdAdmin() || $user->hasPermission('agreement:approve'));
         Gate::define('reject-agreements', fn (User $user) => $user->isLeadership() || $user->isOpdAdmin() || $user->hasPermission('agreement:approve'));
         Gate::define('lock-agreements', fn (User $user) => $user->isLeadership() || $user->isOpdAdmin() || $user->hasPermission('agreement:approve'));

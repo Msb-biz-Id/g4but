@@ -70,9 +70,10 @@ interface Props {
  indicators: Indicator[];
  filters: { organization?: string; period?: string; status?: string; per_page?: string | number };
  canApprove: boolean;
+ canManage?: boolean;
 }
 
-export default function Agreements({ agreements, organizations, periods, indicators, filters, canApprove }: Props) {
+export default function Agreements({ agreements, organizations, periods, indicators, filters, canApprove, canManage = false }: Props) {
  const [isModalOpen, setIsModalOpen] = useState(false);
  const [isUploadOpen, setIsUploadOpen] = useState(false);
  const [editingId, setEditingId] = useState<number | null>(null);
@@ -227,11 +228,11 @@ export default function Agreements({ agreements, organizations, periods, indicat
                         { label: 'Perencanaan' },
                         { label: 'Perjanjian Kinerja' },
                     ]}
-                    actions={(
+                    actions={canManage ? (
                         <Button onClick={openCreateModal} className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm w-full sm:w-auto justify-center">
                             <Plus className="mr-2 h-4 w-4" /> Tambah Perjanjian
                         </Button>
-                    )}
+                    ) : undefined}
                 />
 
                 {/* Filter Card */}
@@ -333,7 +334,7 @@ export default function Agreements({ agreements, organizations, periods, indicat
  ) : '-'}
  </TableCell>
  <TableCell className="text-right">
- {(!agreement.is_locked || (agreement.status === 'approved' && canApprove)) ? (
+ {((canManage && !agreement.is_locked) || ((agreement.status === 'submitted' || agreement.status === 'approved') && canApprove)) ? (
  <DropdownMenu>
  <DropdownMenuTrigger asChild>
  <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
@@ -342,7 +343,7 @@ export default function Agreements({ agreements, organizations, periods, indicat
  </Button>
  </DropdownMenuTrigger>
  <DropdownMenuContent align="end" className="w-48">
- {agreement.status === 'draft' && (
+ {canManage && agreement.status === 'draft' && (
  <DropdownMenuItem
  onClick={() => handleAction(agreement.id, 'submit')}
  className="cursor-pointer text-blue-600 focus:text-blue-600"
@@ -379,7 +380,7 @@ export default function Agreements({ agreements, organizations, periods, indicat
  <span>Kunci Perjanjian</span>
  </DropdownMenuItem>
  )}
- {!agreement.is_locked && (
+ {canManage && !agreement.is_locked && (
  <>
  <DropdownMenuItem
  onClick={() => openUploadModal(agreement.id)}

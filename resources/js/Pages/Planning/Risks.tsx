@@ -64,9 +64,10 @@ interface RisksProps {
  riskLevels: Record<string, number>;
  riskLevelOptions: Record<string, string>;
  riskStatuses: Record<string, string>;
+ canManage?: boolean;
 }
 
-export default function Risks({ risks, organizations, periods, indicators, filters, riskLevels, riskLevelOptions, riskStatuses }: RisksProps) {
+export default function Risks({ risks, organizations, periods, indicators, filters, riskLevels, riskLevelOptions, riskStatuses, canManage = false }: RisksProps) {
  const [isModalOpen, setIsModalOpen] = useState(false);
  const [editingRisk, setEditingRisk] = useState<Risk | null>(null);
  const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
@@ -127,11 +128,11 @@ export default function Risks({ risks, organizations, periods, indicators, filte
                             { label: 'Perencanaan' },
                             { label: 'Manajemen Risiko' },
                         ]}
-                        actions={(
+                        actions={canManage ? (
                             <Button onClick={() => openModal()} className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm w-full sm:w-auto justify-center">
                                 <Plus className="mr-2 h-4 w-4" /> Catat Risiko Baru
                             </Button>
-                        )}
+                        ) : undefined}
                     />
 
                     {/* Stats Cards */}
@@ -271,12 +272,18 @@ export default function Risks({ risks, organizations, periods, indicators, filte
  </Badge>
  </TableCell>
  <TableCell className="text-right">
+ {canManage ? (
+ <>
  <Button variant="ghost" size="icon" onClick={() => openModal(r)}>
  <Pencil className="h-4 w-4" />
  </Button>
  <Button variant="ghost" size="icon" className="text-rose-500 hover:text-rose-600 hover:bg-rose-50" onClick={() => confirmDelete(r.id)}>
  <Trash2 className="h-4 w-4" />
  </Button>
+ </>
+ ) : (
+ <span className="text-xs text-muted-foreground">View only</span>
+ )}
  </TableCell>
  </TableRow>
  ))

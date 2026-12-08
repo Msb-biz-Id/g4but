@@ -67,9 +67,10 @@ interface CrosscuttingProps {
     indicators: Indicator[];
     relationTypes: Record<string, string>;
     filters: { period?: string; per_page?: number | string };
+    canManage?: boolean;
 }
 
-export default function Crosscutting({ relations, organizations, periods, indicators, relationTypes, filters }: CrosscuttingProps) {
+export default function Crosscutting({ relations, organizations, periods, indicators, relationTypes, filters, canManage = false }: CrosscuttingProps) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [deleteCrosscuttingId, setDeleteCrosscuttingId] = useState<number | null>(null);
 
@@ -123,9 +124,11 @@ export default function Crosscutting({ relations, organizations, periods, indica
                         <option key={p.id} value={p.id}>{p.year}</option>
                     ))}
                 </SelectNative>
-                <Button onClick={() => setIsModalOpen(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm w-full sm:w-auto justify-center">
-                    <Plus className="mr-2 h-4 w-4" /> Tambah Relasi
-                </Button>
+                {canManage && (
+                    <Button onClick={() => setIsModalOpen(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm w-full sm:w-auto justify-center">
+                        <Plus className="mr-2 h-4 w-4" /> Tambah Relasi
+                    </Button>
+                )}
             </div>
         )}
     />
@@ -167,6 +170,7 @@ export default function Crosscutting({ relations, organizations, periods, indica
  </TableCell>
  <TableCell>{r.description || '-'}</TableCell>
  <TableCell className="text-right">
+ {canManage ? (
  <Button
  variant="ghost"
  size="icon"
@@ -175,6 +179,9 @@ export default function Crosscutting({ relations, organizations, periods, indica
  >
  <Trash2 className="h-4 w-4" />
  </Button>
+ ) : (
+ <span className="text-xs text-muted-foreground">View only</span>
+ )}
  </TableCell>
  </TableRow>
  ))
