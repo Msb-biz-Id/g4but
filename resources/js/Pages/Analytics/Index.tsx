@@ -4222,7 +4222,7 @@ export default function AnalyticsIndex({
                                                 Capaian Penilaian Kinerja Organisasi (PKO) Dinas PUPR Kabupaten Mimika
                                             </p>
                                             <p className="text-amber-800 dark:text-amber-300 leading-relaxed">
-                                                Ini adalah capaian PKO <strong>Dinas PUPR Kabupaten Mimika secara menyeluruh</strong>. Data dikonsolidasikan dari realisasi capaian kinerja tahunan seluruh bidang, subbagian, dan seksi.
+                                                Ini adalah capaian PKO <strong>Dinas PUPR Kabupaten Mimika secara menyeluruh</strong>. Data dikonsolidasikan dari realisasi capaian kinerja tahunan Sekretariat dan seluruh Bidang teknis.
                                             </p>
                                         </div>
                                     </div>

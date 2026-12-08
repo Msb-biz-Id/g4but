@@ -109,7 +109,7 @@ class EvaluationSeeder extends Seeder
                 'status' => 'approved',
                 'evaluation_status' => 'final',
                 'scores' => [
-                    ['component' => 'Perencanaan Kinerja', 'criterion' => 'Kesesuaian Renja Bina Marga dengan Renstra', 'score' => 26.20, 'max_score' => 30.00, 'weight' => 0.30, 'evaluator_comment' => 'Target fisik jalan terinci dengan baik per seksi.'],
+                    ['component' => 'Perencanaan Kinerja', 'criterion' => 'Kesesuaian Renja Bina Marga dengan Renstra', 'score' => 26.20, 'max_score' => 30.00, 'weight' => 0.30, 'evaluator_comment' => 'Target fisik jalan terinci dengan baik per bidang.'],
                     ['component' => 'Pengukuran Kinerja', 'criterion' => 'Ketepatan Pengukuran Fisik Jalan', 'score' => 26.50, 'max_score' => 30.00, 'weight' => 0.30, 'evaluator_comment' => 'Evidence BAP dan foto drone lengkap terunggah.'],
                     ['component' => 'Pelaporan Kinerja', 'criterion' => 'Laporan Progres Triwulanan Bidang', 'score' => 13.20, 'max_score' => 15.00, 'weight' => 0.15, 'evaluator_comment' => 'Laporan triwulan tepat waktu.'],
                     ['component' => 'Evaluasi Akuntabilitas Internal', 'criterion' => 'Tindak Lanjut Hasil Audit Lapangan', 'score' => 8.70, 'max_score' => 10.00, 'weight' => 0.10, 'evaluator_comment' => 'Koordinasi pengawas berjalan efektif.'],

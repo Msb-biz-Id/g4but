@@ -14,7 +14,8 @@ class UserSeeder extends Seeder
     /**
      * Menyiapkan akun pengguna terstruktur resmi untuk seluruh jajaran:
      * Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kabupaten Mimika.
-     * Termasuk: Kepala Dinas, Sekretariat, 4 Bidang, 12 Seksi Teknis, dan UPTD.
+     * Termasuk: Kepala Dinas, Sekretariat, 3 Subbagian, 4 Bidang Teknis, dan UPTD.
+     * Seluruh akun seksi/subseksi telah dihapus sesuai SOTK operasional.
      */
     public function run(): void
     {
@@ -31,22 +32,14 @@ class UserSeeder extends Seeder
         $bidangTR = Organization::where('code', 'BIDANG-TR')->firstOrFail();
         $uptd = Organization::where('code', 'UPTD-PUPR')->first() ?? $rootOpd;
 
-        // 12 Seksi
-        $seksiCK1 = Organization::where('code', 'SEKSI-CK-1')->first() ?? $bidangCK;
-        $seksiCK2 = Organization::where('code', 'SEKSI-CK-2')->first() ?? $bidangCK;
-        $seksiCK3 = Organization::where('code', 'SEKSI-CK-3')->first() ?? $bidangCK;
-
-        $seksiBM1 = Organization::where('code', 'SEKSI-BM-1')->first() ?? $bidangBM;
-        $seksiBM2 = Organization::where('code', 'SEKSI-BM-2')->first() ?? $bidangBM;
-        $seksiBM3 = Organization::where('code', 'SEKSI-BM-3')->first() ?? $bidangBM;
-
-        $seksiSDA1 = Organization::where('code', 'SEKSI-SDA-1')->first() ?? $bidangSDA;
-        $seksiSDA2 = Organization::where('code', 'SEKSI-SDA-2')->first() ?? $bidangSDA;
-        $seksiSDA3 = Organization::where('code', 'SEKSI-SDA-3')->first() ?? $bidangSDA;
-
-        $seksiTR1 = Organization::where('code', 'SEKSI-TR-1')->first() ?? $bidangTR;
-        $seksiTR2 = Organization::where('code', 'SEKSI-TR-2')->first() ?? $bidangTR;
-        $seksiTR3 = Organization::where('code', 'SEKSI-TR-3')->first() ?? $bidangTR;
+        // Hapus seluruh akun seksi/subseksi yang mungkin tersisa
+        User::where('email', 'like', 'seksi.%@siperforma.local')
+            ->orWhere('email', 'like', 'seksi.%@esakip.local')
+            ->each(function (User $u) {
+                $u->roles()->detach();
+                $u->organizations()->detach();
+                $u->delete();
+            });
 
         $defaultPassword = Hash::make('Password@123');
 
@@ -94,24 +87,24 @@ class UserSeeder extends Seeder
                 'name' => 'Kasubbag Program dan Evaluasi',
                 'nip' => '198603122009031006',
                 'organization_id' => $subbagProg->id,
-                'role' => RoleEnum::AdminSekretariat->value,
+                'role' => RoleEnum::KasubbagProgram->value,
             ],
             [
                 'email' => 'kasubbag.keuangan@siperforma.local',
                 'name' => 'Kasubbag Keuangan dan Aset',
                 'nip' => '198704152010042007',
                 'organization_id' => $subbagKeu->id,
-                'role' => RoleEnum::AdminSekretariat->value,
+                'role' => RoleEnum::KasubbagKeuangan->value,
             ],
             [
                 'email' => 'kasubbag.umum@siperforma.local',
                 'name' => 'Kasubbag Umum dan Kepegawaian',
                 'nip' => '198805202011051008',
                 'organization_id' => $subbagUmum->id,
-                'role' => RoleEnum::AdminSekretariat->value,
+                'role' => RoleEnum::KasubbagUmum->value,
             ],
 
-            // ══ 3. BIDANG CIPTA KARYA & 3 SEKSI ══════════════════════════════
+            // ══ 3. BIDANG CIPTA KARYA ════════════════════════════════════════
             [
                 'email' => 'kabid.ciptakarya@siperforma.local',
                 'name' => 'Kepala Bidang Cipta Karya',
@@ -126,29 +119,8 @@ class UserSeeder extends Seeder
                 'organization_id' => $bidangCK->id,
                 'role' => RoleEnum::AdminBidang->value,
             ],
-            [
-                'email' => 'seksi.gedung@siperforma.local',
-                'name' => 'Kasi Bangunan Gedung dan Penataan Lingkungan',
-                'nip' => '198601152009011013',
-                'organization_id' => $seksiCK1->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
-            [
-                'email' => 'seksi.prasarana@siperforma.local',
-                'name' => 'Kasi Penyehatan Prasarana Pemukiman',
-                'nip' => '198702202010021014',
-                'organization_id' => $seksiCK2->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
-            [
-                'email' => 'seksi.airminum@siperforma.local',
-                'name' => 'Kasi Air Minum Dan Sanitasi',
-                'nip' => '198803252011031015',
-                'organization_id' => $seksiCK3->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
 
-            // ══ 4. BIDANG BINA MARGA & 3 SEKSI ═══════════════════════════════
+            // ══ 4. BIDANG BINA MARGA ═════════════════════════════════════════
             [
                 'email' => 'kabid.binamarga@siperforma.local',
                 'name' => 'Kepala Bidang Bina Marga',
@@ -163,29 +135,8 @@ class UserSeeder extends Seeder
                 'organization_id' => $bidangBM->id,
                 'role' => RoleEnum::AdminBidang->value,
             ],
-            [
-                'email' => 'seksi.pembangunanjalan@siperforma.local',
-                'name' => 'Kasi Pembangunan Dan Peningkatan Jalan dan Jembatan',
-                'nip' => '198504102008041023',
-                'organization_id' => $seksiBM1->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
-            [
-                'email' => 'seksi.pemeliharaanjalan@siperforma.local',
-                'name' => 'Kasi Pemeliharaan Jalan dan Jembatan',
-                'nip' => '198605152009051024',
-                'organization_id' => $seksiBM2->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
-            [
-                'email' => 'seksi.perencanaanjalan@siperforma.local',
-                'name' => 'Kasi Perencanaan Dan Leger Jalan dan Jembatan',
-                'nip' => '198706202010061025',
-                'organization_id' => $seksiBM3->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
 
-            // ══ 5. BIDANG SUMBER DAYA AIR & 3 SEKSI ══════════════════════════
+            // ══ 5. BIDANG SUMBER DAYA AIR ════════════════════════════════════
             [
                 'email' => 'kabid.sda@siperforma.local',
                 'name' => 'Kepala Bidang Sumber Daya Air',
@@ -200,29 +151,8 @@ class UserSeeder extends Seeder
                 'organization_id' => $bidangSDA->id,
                 'role' => RoleEnum::AdminBidang->value,
             ],
-            [
-                'email' => 'seksi.sarpras.sda@siperforma.local',
-                'name' => 'Kasi Pembangunan Sarana dan Prasarana SDA',
-                'nip' => '198607122009071033',
-                'organization_id' => $seksiSDA1->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
-            [
-                'email' => 'seksi.op.sda@siperforma.local',
-                'name' => 'Kasi Operasi dan Pemeliharaan SDA',
-                'nip' => '198708182010081034',
-                'organization_id' => $seksiSDA2->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
-            [
-                'email' => 'seksi.binamanfaat.sda@siperforma.local',
-                'name' => 'Kasi Bina Manfaat SDA',
-                'nip' => '198809222011091035',
-                'organization_id' => $seksiSDA3->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
 
-            // ══ 6. BIDANG PENATAAN RUANG & 3 SEKSI ═══════════════════════════
+            // ══ 6. BIDANG PENATAAN RUANG ═════════════════════════════════════
             [
                 'email' => 'kabid.penataanruang@siperforma.local',
                 'name' => 'Kepala Bidang Penataan Ruang',
@@ -235,27 +165,6 @@ class UserSeeder extends Seeder
                 'name' => 'Operator Bidang Penataan Ruang',
                 'nip' => '199312122013121042',
                 'organization_id' => $bidangTR->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
-            [
-                'email' => 'seksi.perencanaanruang@siperforma.local',
-                'name' => 'Kasi Perencanaan Penataan Ruang',
-                'nip' => '198710052010101043',
-                'organization_id' => $seksiTR1->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
-            [
-                'email' => 'seksi.pemanfaatanruang@siperforma.local',
-                'name' => 'Kasi Pemanfaatan Ruang',
-                'nip' => '198811122011111044',
-                'organization_id' => $seksiTR2->id,
-                'role' => RoleEnum::AdminBidang->value,
-            ],
-            [
-                'email' => 'seksi.pengendalianruang@siperforma.local',
-                'name' => 'Kasi Pengendalian Tata Ruang',
-                'nip' => '198912202012121045',
-                'organization_id' => $seksiTR3->id,
                 'role' => RoleEnum::AdminBidang->value,
             ],
 
@@ -331,7 +240,7 @@ class UserSeeder extends Seeder
             }
 
             if ($roleModel) {
-                $user->roles()->syncWithoutDetaching([$roleModel->id]);
+                $user->roles()->sync([$roleModel->id]);
             }
 
             if (! empty($u['organization_id'])) {

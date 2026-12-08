@@ -6,8 +6,6 @@ import { PuprEmblemSvg } from './PuprOrnaments';
 
 interface SeksiData {
     name: string;
-    code: string;
-    picEmail: string;
     focus: string;
 }
 
@@ -29,21 +27,15 @@ const STRUKTUR_BIDANG: BidangData[] = [
         tagline: 'Tata Gedung, Prasarana Pemukiman & Air Minum',
         sections: [
             {
-                name: 'Seksi Bangunan Gedung dan Penataan Lingkungan',
-                code: 'SEKSI-CK-1',
-                picEmail: 'seksi.gedung@siperforma.local',
+                name: 'Bangunan Gedung & Penataan Lingkungan',
                 focus: 'Standarisasi kelayakan teknis gedung daerah & tata lingkungan perkotaan',
             },
             {
-                name: 'Seksi Penyehatan Prasarana Pemukiman',
-                code: 'SEKSI-CK-2',
-                picEmail: 'seksi.prasarana@siperforma.local',
+                name: 'Penyehatan Prasarana Pemukiman',
                 focus: 'Prasarana dasar sanitasi, drainase pemukiman, dan pencegahan kawasan kumuh',
             },
             {
-                name: 'Seksi Air Minum Dan Sanitasi',
-                code: 'SEKSI-CK-3',
-                picEmail: 'seksi.airminum@siperforma.local',
+                name: 'Air Minum & Sanitasi',
                 focus: 'Pengembangan jaringan SPAM perpipaan dan sanitasi terpadu masyarakat Mimika',
             },
         ],
@@ -56,21 +48,15 @@ const STRUKTUR_BIDANG: BidangData[] = [
         tagline: 'Konektivitas Jalan & Jembatan Kabupaten',
         sections: [
             {
-                name: 'Seksi Pembangunan Dan Peningkatan Jalan dan Jembatan',
-                code: 'SEKSI-BM-1',
-                picEmail: 'seksi.pembangunanjalan@siperforma.local',
+                name: 'Pembangunan & Peningkatan Jalan dan Jembatan',
                 focus: 'Pembangunan ruas jalan poros kabupaten dan jembatan penghubung distrik',
             },
             {
-                name: 'Seksi Pemeliharaan Jalan dan Jembatan',
-                code: 'SEKSI-BM-2',
-                picEmail: 'seksi.pemeliharaanjalan@siperforma.local',
+                name: 'Pemeliharaan Jalan & Jembatan',
                 focus: 'Pemeliharaan berkala, penanganan tanggap darurat jalan dan jembatan rusak',
             },
             {
-                name: 'Seksi Perencanaan Dan Leger Jalan dan Jembatan',
-                code: 'SEKSI-BM-3',
-                picEmail: 'seksi.perencanaanjalan@siperforma.local',
+                name: 'Perencanaan & Leger Jalan dan Jembatan',
                 focus: 'Audit data leger jalan daerah, DED konstruksi, dan inventarisasi aset jalan',
             },
         ],
@@ -83,21 +69,15 @@ const STRUKTUR_BIDANG: BidangData[] = [
         tagline: 'Pengendali Banjir, Tanggul & Jaringan Irigasi',
         sections: [
             {
-                name: 'Seksi Pembangunan Sarana dan Prasarana SDA',
-                code: 'SEKSI-SDA-1',
-                picEmail: 'seksi.sarpras.sda@siperforma.local',
+                name: 'Pembangunan Sarana & Prasarana SDA',
                 focus: 'Pembangunan tanggul penahan banjir sungai dan sarana irigasi pertanian',
             },
             {
-                name: 'Seksi Operasi dan Pemeliharaan SDA',
-                code: 'SEKSI-SDA-2',
-                picEmail: 'seksi.op.sda@siperforma.local',
+                name: 'Operasi & Pemeliharaan SDA',
                 focus: 'Operasi pintu air, normalisasi berkala saluran sungai dan drainase primer',
             },
             {
-                name: 'Seksi Bina Manfaat SDA',
-                code: 'SEKSI-SDA-3',
-                picEmail: 'seksi.binamanfaat.sda@siperforma.local',
+                name: 'Bina Manfaat SDA',
                 focus: 'Pendataan pemanfaatan alokasi air tanah dan pemberdayaan P3A kelompok tani',
             },
         ],
@@ -110,21 +90,15 @@ const STRUKTUR_BIDANG: BidangData[] = [
         tagline: 'RTRW, Pemanfaatan Zonasi & Pengendalian',
         sections: [
             {
-                name: 'Seksi Perencanaan Penataan Ruang',
-                code: 'SEKSI-TR-1',
-                picEmail: 'seksi.perencanaanruang@siperforma.local',
+                name: 'Perencanaan Penataan Ruang',
                 focus: 'Penyusunan Rencana Tata Ruang Wilayah (RTRW) & Rencana Detail Tata Ruang (RDTR)',
             },
             {
-                name: 'Seksi Pemanfaatan Ruang',
-                code: 'SEKSI-TR-2',
-                picEmail: 'seksi.pemanfaatanruang@siperforma.local',
+                name: 'Pemanfaatan Ruang',
                 focus: 'Kesesuaian Kegiatan Pemanfaatan Ruang (KKPR) dan perizinan zonasi wilayah',
             },
             {
-                name: 'Seksi Pengendalian Tata Ruang',
-                code: 'SEKSI-TR-3',
-                picEmail: 'seksi.pengendalianruang@siperforma.local',
+                name: 'Pengendalian Tata Ruang',
                 focus: 'Pengawasan tertib ruang, penegakan sanksi tata ruang dan audit kepatuhan',
             },
         ],
@@ -152,11 +126,11 @@ export default function PuprOrgStructure() {
                     </div>
 
                     <h2 className="text-3xl sm:text-5xl font-black font-serif text-white tracking-tight leading-tight">
-                        Bagan Struktur Organisasi &amp; Seksi Teknis
+                        Bagan Struktur Organisasi &amp; 4 Bidang Teknis
                     </h2>
 
                     <p className="mt-3 text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
-                        Hierarki kelembagaan pelaksana akuntabilitas kinerja pembangunan infrastruktur di Bumi Amungme &amp; Kamoro. Setiap seksi memiliki peran setara sebagai unit kerja mandiri pengampu indikator kinerja.
+                        Hierarki kelembagaan pelaksana akuntabilitas kinerja pembangunan infrastruktur di Bumi Amungme &amp; Kamoro. Pengelolaan kinerja dikonsolidasikan langsung pada level Sekretariat dan 4 Bidang Teknis.
                     </p>
                 </Reveal>
 
@@ -247,25 +221,25 @@ export default function PuprOrgStructure() {
                                             Kabid: <span className="text-slate-200">{bidang.kabidEmail}</span>
                                         </p>
 
-                                        {/* 3 Seksi Teknis (Setara Bidang) */}
+                                        {/* Fokus Kerja Bidang */}
                                         <div className="mt-4 pt-4 border-t border-white/10 space-y-2.5">
                                             <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-amber-400 block">
-                                                3 SEKSI PELAKSANA:
+                                                FOKUS KEGIATAN BIDANG:
                                             </span>
 
-                                            {bidang.sections.map((seksi) => (
+                                            {bidang.sections.map((item) => (
                                                 <div
-                                                    key={seksi.code}
+                                                    key={item.name}
                                                     className="p-2.5 rounded-xl bg-black/40 border border-white/10 hover:border-[#FFB800]/40 transition-colors"
                                                 >
                                                     <div className="flex items-start gap-1.5">
                                                         <span className="w-1.5 h-1.5 rounded-full bg-[#FFB800] mt-1.5 shrink-0" />
                                                         <div>
                                                             <div className="text-xs font-bold text-white leading-tight">
-                                                                {seksi.name}
+                                                                {item.name}
                                                             </div>
-                                                            <div className="text-[10px] font-mono text-amber-300/80 mt-0.5">
-                                                                {seksi.picEmail}
+                                                            <div className="text-[10px] text-slate-300/80 mt-0.5 leading-snug">
+                                                                {item.focus}
                                                             </div>
                                                         </div>
                                                     </div>
