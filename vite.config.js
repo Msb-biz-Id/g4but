@@ -14,6 +14,26 @@ export default defineConfig({
         }),
         react(),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (id.includes('node_modules')) {
+                        if (id.includes('lucide-react')) {
+                            return 'vendor-icons';
+                        }
+                        if (id.includes('recharts') || id.includes('d3-')) {
+                            return 'vendor-charts';
+                        }
+                        return 'vendor';
+                    }
+                    if (id.includes('/resources/js/Components/ui/')) {
+                        return 'ui-components';
+                    }
+                },
+            },
+        },
+    },
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
