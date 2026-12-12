@@ -3,7 +3,6 @@ import Hero from '@/Components/Landing/Hero';
 import PartnerLogoSlider from '@/Components/Landing/PartnerLogoSlider';
 import PuprOrgStructure from '@/Components/Landing/PuprOrgStructure';
 import Workflow from '@/Components/Landing/Workflow';
-import AiPreview from '@/Components/Landing/AiPreview';
 import Governance from '@/Components/Landing/Governance';
 import Faq from '@/Components/Landing/Faq';
 import InfoCta from '@/Components/Landing/InfoCta';
@@ -77,9 +76,6 @@ export default function Welcome({
 
             {/* 4 Siklus Akuntabilitas Kinerja (PermenPAN-RB No. 88/2021) */}
             <Workflow />
-
-            {/* Asisten Analitik & Ringkasan Eksekutif Terverifikasi */}
-            <AiPreview />
 
             {/* Standar Tata Kelola, Keamanan Data ASN, & Jejak Audit */}
             <Governance />

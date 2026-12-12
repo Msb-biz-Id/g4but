@@ -1,1 +1,0 @@
-import{a4 as i,j as p}from"./vendor-C0RXmqq2.js";import{d as c}from"./ui-components-Gtm17yPt.js";function g({className:s,alt:a,src:r,...t}){const{appConfig:o}=i().props,n=r||o?.logoUrl||"/logo.webp",e=a||`Logo ${o?.appName||"SIM Kinerja"} ${o?.instansiName||""}`.trim();return p.jsx("img",{src:n,alt:e,className:c("object-contain shrink-0",s),...t})}export{g as A};
