@@ -20,9 +20,7 @@ import {
     Clock,
     MapPin,
     Sparkles,
-    HardHat,
 } from 'lucide-react';
-import { PuprEmblemSvg, BIDANG_PUPR_MIMIKA, DISTRIK_MIMIKA } from '@/Components/Landing/PuprOrnaments';
 import { PuprCitySkylinePattern, PuprBlueprintGrid } from '@/Components/Landing/PuprCityPattern';
 
 interface NavSubItem {
@@ -450,44 +448,18 @@ export default function PublicLayout({
                     <PuprCitySkylinePattern className="text-[#FFB800] z-0" opacity="0.22" />
 
                     <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                        {/* 5 Matra Pembangunan PUPR Mimika */}
-                        <div className="mb-10 pb-8 border-b border-white/10">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-                                <div className="flex items-center gap-2">
-                                    <HardHat className="w-4 h-4 text-[#FFB800]" />
-                                    <span className="text-xs font-bold uppercase tracking-wider text-amber-300 font-mono">
-                                        5 Matra Penyelenggaraan Infrastruktur • Dinas PUPR Kabupaten Mimika
-                                    </span>
-                                </div>
-                                <span className="text-[11px] text-slate-300 font-mono">
-                                    Konektivitas Bumi Amungme &amp; Kamoro
-                                </span>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                                {BIDANG_PUPR_MIMIKA.map((b) => (
-                                    <div
-                                        key={b.code}
-                                        className="p-3 rounded-2xl bg-white/5 border border-white/10 hover:border-[#FFB800]/50 transition-colors"
-                                    >
-                                        <div className="text-[10px] font-mono font-bold text-[#FFB800]">
-                                            BIDANG {b.code}
-                                        </div>
-                                        <div className="text-xs font-bold text-white mt-0.5">
-                                            {b.name}
-                                        </div>
-                                        <div className="text-[11px] text-slate-300 leading-snug mt-1 opacity-80">
-                                            {b.scope}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
+                        {/* Slogan Besar Dinas PUPR Kabupaten Mimika */}
+                        <div className="mb-10 pb-8 border-b border-white/10 text-center">
+                            <p className="text-2xl sm:text-3xl lg:text-4xl font-black font-serif tracking-tight leading-snug text-white">
+                                &ldquo;Infrastruktur Berkualitas,{' '}
+                                <span className="text-[#FFB800]">Konektivitas Mimika - Tanpa Batas</span>&rdquo;
+                            </p>
                         </div>
 
                         {/* Main Footer Grid */}
-                        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4 pb-10 border-b border-white/10">
+                        <div className="grid gap-10 md:grid-cols-3 pb-10 border-b border-white/10">
                             {/* Brand & Slogan */}
-                            <div className="lg:col-span-2 space-y-3.5">
+                            <div className="md:col-span-2 space-y-3.5">
                                 <div className="flex items-center gap-3">
                                     <ApplicationLogo className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 object-contain drop-shadow-xl" />
                                     <div>
@@ -511,7 +483,7 @@ export default function PublicLayout({
                             </div>
 
                             {/* Tautan Layanan */}
-                            <div>
+                            <div className="md:justify-self-end">
                                 <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#FFB800] mb-3 flex items-center gap-1.5">
                                     <Sparkles className="w-3.5 h-3.5" />
                                     <span>Akses Kinerja Publik</span>
@@ -524,7 +496,7 @@ export default function PublicLayout({
                                     </li>
                                     <li>
                                         <Link href={updatesUrl} className="hover:text-[#FFB800] transition-colors">
-                                            Informasi Update PUPR
+                                            Informasi Update
                                         </Link>
                                     </li>
                                     <li>
@@ -536,29 +508,6 @@ export default function PublicLayout({
                                         <Link href={infoUrl} className="hover:text-[#FFB800] transition-colors">
                                             Bank Regulasi &amp; SOP Teknis
                                         </Link>
-                                    </li>
-                                </ul>
-                            </div>
-
-                            {/* Konsol Aparatur */}
-                            <div>
-                                <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#FFB800] mb-3">
-                                    Internal Dinas PUPR
-                                </h4>
-                                <ul className="space-y-2 text-xs text-slate-300">
-                                    <li>
-                                        <Link href={route('login')} className="hover:text-[#FFB800] transition-colors font-bold text-amber-300">
-                                            Masuk Portal Aparatur →
-                                        </Link>
-                                    </li>
-                                    <li>
-                                        <span className="opacity-75">Verifikasi Maker-Checker</span>
-                                    </li>
-                                    <li>
-                                        <span className="opacity-75">Evidence Fisik &amp; Keuangan</span>
-                                    </li>
-                                    <li>
-                                        <span className="opacity-75">Audit Trail Permanen</span>
                                     </li>
                                 </ul>
                             </div>
