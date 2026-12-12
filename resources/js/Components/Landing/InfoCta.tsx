@@ -1,14 +1,10 @@
-import { PageProps, User } from '@/types';
-import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight, LogIn, BookOpen, Network, HardHat } from 'lucide-react';
+import { User } from '@/types';
+import { Link } from '@inertiajs/react';
+import { ArrowRight, LogIn, BookOpen, Newspaper, HardHat } from 'lucide-react';
 import Reveal from './Reveal';
 import { PuprCitySkylinePattern, PuprBlueprintGrid } from './PuprCityPattern';
 
 export default function InfoCta({ user }: { user: User | null }) {
-    const { appConfig } = usePage<PageProps>().props;
-    const instansiName = appConfig?.instansiName || 'Pemerintah Kabupaten Mimika';
-    const orgName = appConfig?.organizationName || 'Dinas Pekerjaan Umum dan Penataan Ruang';
-
     return (
         <section className="relative bg-[#F8FAFC] dark:bg-[#070E17] py-16 sm:py-24 border-b border-slate-200 dark:border-slate-800 overflow-hidden">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -29,7 +25,11 @@ export default function InfoCta({ user }: { user: User | null }) {
                             </h2>
 
                             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-light">
-                                Akses dokumen perencanaan, pohon kinerja cascading 5 matra, dan bank regulasi SAKIP {orgName} {instansiName}. Mewujudkan pembangunan bermutu yang menghubungkan seluruh distrik di Mimika.
+                                Akses dokumen perencanaan, Informasi Update, regulasi serta informasi lainnya melalui{' '}
+                                <strong className="font-semibold text-white">Siperforma</strong> Dinas PUPR Kabupaten Mimika.{' '}
+                                <strong className="font-semibold text-white">
+                                    Infrastruktur Berkualitas, Konektivitas Mimika - Tanpa Batas.
+                                </strong>
                             </p>
 
                             <div className="pt-4 flex flex-wrap items-center gap-3">
@@ -43,11 +43,11 @@ export default function InfoCta({ user }: { user: User | null }) {
                                 </Link>
 
                                 <Link
-                                    href={route('laporan.publik.pohon-kinerja')}
+                                    href={route('informasi.update.index')}
                                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs tracking-wide transition-colors"
                                 >
-                                    <Network className="w-4 h-4 text-[#FFB800]" />
-                                    <span>Pohon Kinerja Cascading</span>
+                                    <Newspaper className="w-4 h-4 text-[#FFB800]" />
+                                    <span>Informasi Update</span>
                                 </Link>
 
                                 {!user && (
