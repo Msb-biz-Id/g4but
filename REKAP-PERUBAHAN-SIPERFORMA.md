@@ -34,7 +34,7 @@ Menggantikan menu *Pohon Kinerja* pada navbar landing page dengan menu dropdown 
   - Menambahkan endpoint streaming gambar `/informasi/{document}/image` (publik, hanya published+public) dan `/knowledge/{document}/image` (admin, mendukung preview draft) tanpa bergantung pada symlink `public/storage` cPanel.
   - Menghapus kategori **Publikasi & Layanan** dari **Pusat Regulasi** (`/informasi`) sehingga Pusat Regulasi hanya memuat *Dokumen Regulasi & SOP* dan *Panduan & Edukasi*, sementara **Tautan Aplikasi Pendukung** (`external_link`) tetap dipertahankan secara opsional di admin.
 - **Halaman Publik & Detail:**
-  - `resources/js/Pages/Knowledge/PublicUpdates.tsx` — Antarmuka publik *Informasi Update* dengan search bar & dropdown urutkan di atas, counter jumlah data, panel filter collapsible di sisi kiri (*Tipe Konten* & *Topik*), serta card list horizontal dengan thumbnail gambar di sisi kanan.
+  - `resources/js/Pages/Knowledge/PublicUpdates.tsx` — Antarmuka publik *Informasi Update* dengan search bar & dropdown urutkan di atas, counter jumlah data, panel filter collapsible di sisi kiri (*Tipe Konten* & *Topik*), serta card list horizontal dengan thumbnail gambar dan tombol **Unduh File** langsung (bila lampiran tersedia) di sisi kanan.
   - `resources/js/Pages/Knowledge/PublicShow.tsx` — Menampilkan gambar cover/infografis (dilengkapi *lightbox* perbesar gambar & tombol unduh gambar/infografis), konten artikel lengkap, lampiran unduhan, serta navigasi kembali yang menyesuaikan konteks (*Informasi Update* atau *Pusat Regulasi*).
   - `resources/js/Pages/Knowledge/PublicIndex.tsx` — Menyelaraskan peta label tipe dokumen.
 - **Admin Pusat Informasi:**

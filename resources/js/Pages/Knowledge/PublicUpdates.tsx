@@ -8,6 +8,7 @@ import {
     BookMarked,
     Calendar,
     ChevronDown,
+    Download,
     Filter,
     Megaphone,
     MessageSquare,
@@ -471,14 +472,14 @@ export default function PublicUpdates({
                                 const excerpt = stripExcerpt(doc.content);
 
                                 return (
-                                    <Link
+                                    <article
                                         key={doc.id}
-                                        href={route('knowledge.public.show', doc.id)}
                                         className="group flex flex-col sm:flex-row gap-4 sm:gap-5 rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#002B49]/30 hover:shadow-md dark:border-slate-800 dark:bg-[#0d1724] dark:hover:border-[#FFB800]/40"
                                     >
                                         {/* Left Thumbnail */}
-                                        <div
-                                            className={`relative h-44 w-full sm:h-36 sm:w-52 shrink-0 overflow-hidden rounded-xl border border-slate-100 dark:border-slate-800 ${
+                                        <Link
+                                            href={route('knowledge.public.show', doc.id)}
+                                            className={`relative block h-44 w-full sm:h-36 sm:w-52 shrink-0 overflow-hidden rounded-xl border border-slate-100 dark:border-slate-800 ${
                                                 doc.cover_image_url ? 'bg-slate-100 dark:bg-slate-900' : meta.thumbBg
                                             }`}
                                         >
@@ -501,11 +502,14 @@ export default function PublicUpdates({
                                                     </span>
                                                 </div>
                                             )}
-                                        </div>
+                                        </Link>
 
                                         {/* Right Content */}
                                         <div className="flex min-w-0 flex-1 flex-col justify-between">
-                                            <div>
+                                            <Link
+                                                href={route('knowledge.public.show', doc.id)}
+                                                className="block"
+                                            >
                                                 <h2 className="text-base sm:text-lg font-extrabold text-[#002B49] group-hover:text-blue-700 transition-colors leading-snug line-clamp-2 dark:text-white dark:group-hover:text-[#FFB800]">
                                                     {doc.title}
                                                 </h2>
@@ -514,7 +518,7 @@ export default function PublicUpdates({
                                                         {excerpt}
                                                     </p>
                                                 )}
-                                            </div>
+                                            </Link>
 
                                             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2">
                                                 <div className="flex flex-wrap items-center gap-2">
@@ -530,17 +534,29 @@ export default function PublicUpdates({
                                                     )}
                                                 </div>
 
-                                                <div className="inline-flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-400">
-                                                    <Calendar className="h-3.5 w-3.5" />
-                                                    <span>
-                                                        {doc.published_at
-                                                            ? formatDate(doc.published_at)
-                                                            : 'Baru dipublikasikan'}
-                                                    </span>
+                                                <div className="flex flex-wrap items-center gap-3">
+                                                    <div className="inline-flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-400">
+                                                        <Calendar className="h-3.5 w-3.5" />
+                                                        <span>
+                                                            {doc.published_at
+                                                                ? formatDate(doc.published_at)
+                                                                : 'Baru dipublikasikan'}
+                                                        </span>
+                                                    </div>
+
+                                                    {doc.file_path && (
+                                                        <a
+                                                            href={route('knowledge.public.download', doc.id)}
+                                                            className="inline-flex items-center gap-1.5 rounded-full border border-[#002B49]/20 bg-[#002B49]/5 px-3 py-1 text-[11px] font-bold text-[#002B49] hover:bg-[#002B49] hover:text-white transition-colors dark:border-[#FFB800]/40 dark:bg-[#FFB800]/10 dark:text-[#FFB800] dark:hover:bg-[#FFB800] dark:hover:text-slate-950"
+                                                        >
+                                                            <Download className="h-3.5 w-3.5" />
+                                                            <span>Unduh File</span>
+                                                        </a>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
-                                    </Link>
+                                    </article>
                                 );
                             })
                         ) : (
