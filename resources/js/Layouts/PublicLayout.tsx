@@ -238,7 +238,7 @@ export default function PublicLayout({
 
                                         {desktopDropdownOpen && (
                                             <div className="absolute left-0 top-full pt-2 z-50 w-72">
-                                                <div className="rounded-2xl border border-amber-400/30 bg-[#051c2f]/98 backdrop-blur-xl p-2 shadow-2xl">
+                                                <div className="rounded-2xl border border-amber-400/40 bg-[#051c2f] p-2 shadow-[0_20px_50px_rgba(0,0,0,0.65)] ring-1 ring-white/10">
                                                     <div className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#FFB800]/90">
                                                         Menu Informasi Update
                                                     </div>

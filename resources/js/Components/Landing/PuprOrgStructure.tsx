@@ -127,7 +127,7 @@ export default function PuprOrgStructure() {
                                 {/* Garis Koordinasi Putus-putus dari Kelompok Jabatan Fungsional ke Garis Koordinasi Tengah */}
                                 <div
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute top-[88px] right-[-10px] w-[38px] xl:w-[46px] border-t border-dashed border-[#FFB800]/55"
+                                    className="pointer-events-none absolute top-[88px] right-[-10px] w-[38px] xl:w-[46px] border-t border-dashed border-[#FFB800]/60"
                                 />
 
                                 <div className="relative z-10 w-[235px] xl:w-[255px] rounded-xl bg-[#05111d]/95 border border-amber-400/50 overflow-hidden shadow-lg">
@@ -198,7 +198,7 @@ export default function PuprOrgStructure() {
                                                 }`}
                                             />
                                             <div className="w-[1.5px] h-4 bg-[#FFB800]/80" />
-                                            <div className="w-full min-h-[54px] rounded-xl bg-[#05111d]/90 border border-white/15 hover:border-amber-400/45 px-3 py-2.5 flex items-center justify-center text-center text-[11px] font-medium text-slate-100 leading-snug transition-colors shadow-md">
+                                            <div className="w-full min-h-[54px] rounded-xl bg-[#05111d]/90 border border-white/15 hover:border-amber-400/50 px-3 py-2.5 flex items-center justify-center text-center text-[11px] font-medium text-slate-100 leading-snug transition-colors shadow-md">
                                                 {subBagian}
                                             </div>
                                         </div>
@@ -213,7 +213,7 @@ export default function PuprOrgStructure() {
                                 const Icon = bidang.icon;
                                 const isSelected = selectedBidang === bidang.code;
                                 const isRightStem = bidang.stemSide === 'right';
-                                const stemColor = isSelected ? 'bg-[#FFB800]/85' : 'bg-[#FFB800]/55';
+                                const stemColor = isSelected ? 'bg-[#FFB800]/90' : 'bg-[#FFB800]/60';
 
                                 return (
                                     <div key={bidang.code} className="relative flex flex-col">
@@ -268,7 +268,7 @@ export default function PuprOrgStructure() {
                                                 className={`h-9 w-9 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
                                                     isSelected
                                                         ? 'bg-[#FFB800]/20 border-[#FFB800]/50 text-[#FFB800]'
-                                                        : 'bg-[#FFB800]/12 border-[#FFB800]/30 text-[#FFB800]'
+                                                        : 'bg-[#FFB800]/15 border-[#FFB800]/30 text-[#FFB800]'
                                                 }`}
                                             >
                                                 <Icon className="w-4 h-4" />
@@ -319,7 +319,7 @@ export default function PuprOrgStructure() {
                                                             className={`relative z-10 w-full cursor-pointer rounded-xl px-3.5 py-3 text-[11px] xl:text-xs font-medium text-slate-100 leading-snug border transition-colors ${
                                                                 isSelected
                                                                     ? 'bg-[#061422]/95 border-amber-400/25 hover:border-amber-400/50'
-                                                                    : 'bg-[#05111d]/90 border-white/12 hover:border-amber-400/40'
+                                                                    : 'bg-[#05111d]/90 border-white/15 hover:border-amber-400/40'
                                                             }`}
                                                         >
                                                             {seksiName}
@@ -399,7 +399,7 @@ export default function PuprOrgStructure() {
                         {STRUKTUR_BIDANG.map((bidang) => {
                             const Icon = bidang.icon;
                             const isSelected = selectedBidang === bidang.code;
-                            const stemColor = isSelected ? 'bg-[#FFB800]/85' : 'bg-[#FFB800]/55';
+                            const stemColor = isSelected ? 'bg-[#FFB800]/90' : 'bg-[#FFB800]/60';
 
                             return (
                                 <div key={bidang.code} className="flex flex-col">
@@ -442,7 +442,7 @@ export default function PuprOrgStructure() {
                                                         aria-hidden="true"
                                                         className={`pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 h-[1.5px] w-2.5 ${stemColor}`}
                                                     />
-                                                    <div className="w-full rounded-xl bg-[#05111d]/90 border border-white/12 px-3.5 py-2.5 text-xs font-medium text-slate-100 leading-snug">
+                                                    <div className="w-full rounded-xl bg-[#05111d]/90 border border-white/15 px-3.5 py-2.5 text-xs font-medium text-slate-100 leading-snug">
                                                         {seksiName}
                                                     </div>
                                                 </div>

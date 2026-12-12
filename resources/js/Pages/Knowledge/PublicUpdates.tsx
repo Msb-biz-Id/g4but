@@ -491,7 +491,7 @@ export default function PublicUpdates({
                                                 />
                                             ) : (
                                                 <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4">
-                                                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/85 shadow-sm dark:bg-slate-800/80">
+                                                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/90 shadow-sm dark:bg-slate-800/80">
                                                         <PlaceholderIcon
                                                             className={`h-6 w-6 ${meta.iconColor}`}
                                                         />
