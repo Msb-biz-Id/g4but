@@ -30,6 +30,8 @@ interface DocumentItem {
     category: string | null;
     content: string | null;
     file_path: string | null;
+    cover_image: string | null;
+    cover_image_url: string | null;
     external_url: string | null;
     version: number;
     status: string;
@@ -49,11 +51,15 @@ interface Props extends PageProps {
 }
 
 const typeLabels: Record<string, string> = {
+    informasi_update: 'Informasi Update (Semua)',
+    publication: 'Publikasi',
+    news: 'Berita Resmi PUPR',
+    infographic: 'Infografis',
+    press_release: 'Berita dan Siaran Pers',
     regulation: 'Regulasi',
     sop: 'SOP',
     faq: 'FAQ',
     tutorial: 'Tutorial',
-    news: 'Berita',
     guideline: 'Pedoman',
     video_tutorial: 'Video Tutorial',
     external_link: 'Tautan Aplikasi Pendukung',
@@ -117,16 +123,29 @@ export default function KnowledgeIndex({
                         { label: 'Basis Pengetahuan' },
                     ]}
                     actions={
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={route('informasi.update.index')} className="gap-1.5">
+                                    <ExternalLink className="h-4 w-4" />
+                                    Informasi Update
+                                </Link>
+                            </Button>
                             <Button variant="outline" size="sm" asChild>
                                 <Link href={route('knowledge.public.index')} className="gap-1.5">
                                     <ExternalLink className="h-4 w-4" />
-                                    Halaman Publik
+                                    Pusat Regulasi
                                 </Link>
                             </Button>
                             {canManage && (
                                 <Button size="sm" asChild>
-                                    <Link href={route('knowledge.create')} className="gap-1.5">
+                                    <Link
+                                        href={
+                                            type
+                                                ? `${route('knowledge.create')}?document_type=${encodeURIComponent(type)}`
+                                                : route('knowledge.create')
+                                        }
+                                        className="gap-1.5"
+                                    >
                                         <Plus className="h-4 w-4" />
                                         Tambah Dokumen
                                     </Link>
@@ -195,7 +214,15 @@ export default function KnowledgeIndex({
                             <Card key={doc.id}>
                                 <CardContent className="p-6">
                                     <div className="flex items-start justify-between gap-4">
-                                        <div className="min-w-0">
+                                        <div className="flex min-w-0 items-start gap-4">
+                                            {doc.cover_image_url && (
+                                                <img
+                                                    src={doc.cover_image_url}
+                                                    alt={doc.title}
+                                                    className="h-16 w-24 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-slate-700"
+                                                />
+                                            )}
+                                            <div className="min-w-0">
                                             <div className="flex flex-wrap items-center gap-2">
                                                 {doc.document_type === 'video_tutorial' ? (
                                                     <Badge
@@ -242,6 +269,7 @@ export default function KnowledgeIndex({
                                                 {doc.published_at
                                                     ? `terbit ${formatDateTime(doc.published_at)}`
                                                     : 'belum terbit'}
+                                            </div>
                                             </div>
                                         </div>
                                         <div className="flex shrink-0 items-center gap-3 text-sm">

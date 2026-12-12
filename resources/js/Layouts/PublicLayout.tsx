@@ -7,23 +7,31 @@ import ScrollToTop from '@/Components/ScrollToTop';
 import { FlashToaster } from '@/Components/FlashToaster';
 import { applyServerTheme } from '@/lib/theme';
 import {
-    AlertTriangle,
     FileBarChart2,
-    Lock,
     X,
     BookOpen,
-    Network,
+    Newspaper,
+    ChevronDown,
+    BookMarked,
+    BarChart3,
+    Megaphone,
     LogIn,
     LayoutDashboard,
     Clock,
-    Compass,
     MapPin,
     Sparkles,
     HardHat,
-    Building2,
 } from 'lucide-react';
 import { PuprEmblemSvg, BIDANG_PUPR_MIMIKA, DISTRIK_MIMIKA } from '@/Components/Landing/PuprOrnaments';
 import { PuprCitySkylinePattern, PuprBlueprintGrid } from '@/Components/Landing/PuprCityPattern';
+
+interface NavSubItem {
+    key: string;
+    label: string;
+    description: string;
+    href: string;
+    icon: React.ElementType;
+}
 
 interface NavItem {
     id: string;
@@ -31,15 +39,18 @@ interface NavItem {
     href: string;
     requiresLogin?: boolean;
     icon?: React.ElementType;
+    children?: NavSubItem[];
 }
 
 export default function PublicLayout({
     children,
     active = 'home',
     hideFooter = false,
-}: PropsWithChildren<{ active?: 'home' | 'info' | 'laporan' | 'pohon'; hideFooter?: boolean }>) {
+}: PropsWithChildren<{ active?: 'home' | 'info' | 'laporan' | 'pohon' | 'updates'; hideFooter?: boolean }>) {
     const { auth, theme, appConfig } = usePage<PageProps>().props;
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [mobileUpdatesOpen, setMobileUpdatesOpen] = useState(active === 'updates');
+    const [desktopDropdownOpen, setDesktopDropdownOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [witTime, setWitTime] = useState<string>('');
 
@@ -73,20 +84,53 @@ export default function PublicLayout({
 
     const homeUrl = route('home');
     const infoUrl = route('knowledge.public.index');
+    const updatesUrl = route('informasi.update.index');
 
     const appName = appConfig?.appName || 'SIPERFORMA PUPR';
     const instansiName = appConfig?.instansiName || 'Pemerintah Kabupaten Mimika';
     const orgName = appConfig?.organizationName || 'Dinas Pekerjaan Umum dan Penataan Ruang';
     const currentYear = appConfig?.currentYear || new Date().getFullYear();
 
+    const informasiUpdateSubItems: NavSubItem[] = [
+        {
+            key: 'publication',
+            label: 'Publikasi',
+            description: 'Buku statistik, laporan & dokumen publikasi',
+            href: `${updatesUrl}?tipe=publication`,
+            icon: BookMarked,
+        },
+        {
+            key: 'news',
+            label: 'Berita Resmi PUPR',
+            description: 'Kabar resmi kegiatan & pembangunan PUPR',
+            href: `${updatesUrl}?tipe=news`,
+            icon: Newspaper,
+        },
+        {
+            key: 'infographic',
+            label: 'Infografis',
+            description: 'Visualisasi data & capaian infrastruktur',
+            href: `${updatesUrl}?tipe=infographic`,
+            icon: BarChart3,
+        },
+        {
+            key: 'press_release',
+            label: 'Berita dan Siaran Pers',
+            description: 'Rilis media & pengumuman resmi dinas',
+            href: `${updatesUrl}?tipe=press_release`,
+            icon: Megaphone,
+        },
+    ];
+
     const navSections: NavItem[] = [
         { id: 'beranda', label: 'Beranda', href: homeUrl },
         {
-            id: 'pohon',
-            label: 'Pohon Kinerja',
-            href: route('laporan.publik.pohon-kinerja'),
+            id: 'updates',
+            label: 'Informasi Update',
+            href: updatesUrl,
             requiresLogin: false,
-            icon: Network,
+            icon: Newspaper,
+            children: informasiUpdateSubItems,
         },
         {
             id: 'laporan',
@@ -106,7 +150,7 @@ export default function PublicLayout({
 
     const isActive = (item: NavItem) => {
         if (item.id === 'beranda' && active === 'home') return true;
-        if (item.id === 'pohon' && active === 'pohon') return true;
+        if (item.id === 'updates' && active === 'updates') return true;
         if (item.id === 'laporan' && active === 'laporan') return true;
         if (item.id === 'regulasi' && active === 'info') return true;
         return false;
@@ -155,6 +199,92 @@ export default function PublicLayout({
                         {navSections.map((item) => {
                             const isCurrent = isActive(item);
                             const Icon = item.icon;
+
+                            if (item.children && item.children.length > 0) {
+                                return (
+                                    <div
+                                        key={item.id}
+                                        className="relative"
+                                        onMouseEnter={() => setDesktopDropdownOpen(true)}
+                                        onMouseLeave={() => setDesktopDropdownOpen(false)}
+                                    >
+                                        <div
+                                            className={`inline-flex items-center rounded-lg text-xs font-bold transition-all ${
+                                                isCurrent
+                                                    ? 'bg-[#FFB800] text-slate-950 shadow-md'
+                                                    : 'text-slate-200 hover:text-white hover:bg-white/10'
+                                            }`}
+                                        >
+                                            <Link
+                                                href={item.href}
+                                                onClick={() => setDesktopDropdownOpen(false)}
+                                                className="inline-flex items-center gap-2 pl-3.5 pr-1.5 py-1.5"
+                                            >
+                                                {Icon && <Icon className="h-3.5 w-3.5 opacity-80" />}
+                                                <span>{item.label}</span>
+                                            </Link>
+                                            <button
+                                                type="button"
+                                                aria-label="Buka submenu Informasi Update"
+                                                aria-expanded={desktopDropdownOpen}
+                                                onClick={() => setDesktopDropdownOpen((o) => !o)}
+                                                className="pr-2.5 pl-0.5 py-1.5"
+                                            >
+                                                <ChevronDown
+                                                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                                                        desktopDropdownOpen ? 'rotate-180' : ''
+                                                    }`}
+                                                />
+                                            </button>
+                                        </div>
+
+                                        {desktopDropdownOpen && (
+                                            <div className="absolute left-0 top-full pt-2 z-50 w-72">
+                                                <div className="rounded-2xl border border-amber-400/30 bg-[#051c2f]/98 backdrop-blur-xl p-2 shadow-2xl">
+                                                    <div className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#FFB800]/90">
+                                                        Menu Informasi Update
+                                                    </div>
+                                                    <div className="space-y-0.5">
+                                                        {item.children.map((sub) => {
+                                                            const SubIcon = sub.icon;
+                                                            return (
+                                                                <Link
+                                                                    key={sub.key}
+                                                                    href={sub.href}
+                                                                    onClick={() => setDesktopDropdownOpen(false)}
+                                                                    className="group flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-white/10"
+                                                                >
+                                                                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFB800]/15 text-[#FFB800] group-hover:bg-[#FFB800] group-hover:text-slate-950 transition-colors">
+                                                                        <SubIcon className="h-3.5 w-3.5" />
+                                                                    </div>
+                                                                    <div className="min-w-0">
+                                                                        <div className="text-xs font-bold text-white group-hover:text-[#FFB800] transition-colors">
+                                                                            {sub.label}
+                                                                        </div>
+                                                                        <div className="text-[10px] text-slate-300/80 leading-snug">
+                                                                            {sub.description}
+                                                                        </div>
+                                                                    </div>
+                                                                </Link>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                    <div className="mt-1.5 border-t border-white/10 pt-1.5">
+                                                        <Link
+                                                            href={item.href}
+                                                            onClick={() => setDesktopDropdownOpen(false)}
+                                                            className="block rounded-xl px-3 py-2 text-center text-[11px] font-bold text-[#FFB800] hover:bg-white/10 transition-colors"
+                                                        >
+                                                            Lihat Semua Informasi Update →
+                                                        </Link>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            }
+
                             return (
                                 <Link
                                     key={item.id}
@@ -230,23 +360,78 @@ export default function PublicLayout({
                             </span>
                         </div>
                         <div className="space-y-1.5">
-                            {navSections.map((item) => (
-                                <Link
-                                    key={item.id}
-                                    href={item.href}
-                                    onClick={() => setMobileOpen(false)}
-                                    className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold min-h-[44px] transition-colors ${
-                                        isActive(item)
-                                            ? 'bg-[#FFB800] text-slate-950 shadow-md'
-                                            : 'text-slate-200 hover:bg-white/10 active:bg-white/15'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-2.5">
-                                        {item.icon && <item.icon className="h-4 w-4" />}
-                                        <span>{item.label}</span>
-                                    </div>
-                                </Link>
-                            ))}
+                            {navSections.map((item) => {
+                                if (item.children && item.children.length > 0) {
+                                    return (
+                                        <div key={item.id} className="space-y-1">
+                                            <div
+                                                className={`flex items-center justify-between rounded-xl text-sm font-bold min-h-[44px] transition-colors ${
+                                                    isActive(item)
+                                                        ? 'bg-[#FFB800] text-slate-950 shadow-md'
+                                                        : 'text-slate-200 hover:bg-white/10'
+                                                }`}
+                                            >
+                                                <Link
+                                                    href={item.href}
+                                                    onClick={() => setMobileOpen(false)}
+                                                    className="flex flex-1 items-center gap-2.5 px-3.5 py-3"
+                                                >
+                                                    {item.icon && <item.icon className="h-4 w-4" />}
+                                                    <span>{item.label}</span>
+                                                </Link>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setMobileUpdatesOpen((o) => !o)}
+                                                    className="px-3.5 py-3"
+                                                    aria-label="Toggle submenu Informasi Update"
+                                                >
+                                                    <ChevronDown
+                                                        className={`h-4 w-4 transition-transform ${
+                                                            mobileUpdatesOpen ? 'rotate-180' : ''
+                                                        }`}
+                                                    />
+                                                </button>
+                                            </div>
+                                            {mobileUpdatesOpen && (
+                                                <div className="ml-4 space-y-1 border-l border-amber-400/30 pl-3">
+                                                    {item.children.map((sub) => {
+                                                        const SubIcon = sub.icon;
+                                                        return (
+                                                            <Link
+                                                                key={sub.key}
+                                                                href={sub.href}
+                                                                onClick={() => setMobileOpen(false)}
+                                                                className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 hover:text-[#FFB800]"
+                                                            >
+                                                                <SubIcon className="h-3.5 w-3.5 text-[#FFB800]" />
+                                                                <span>{sub.label}</span>
+                                                            </Link>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                }
+
+                                return (
+                                    <Link
+                                        key={item.id}
+                                        href={item.href}
+                                        onClick={() => setMobileOpen(false)}
+                                        className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold min-h-[44px] transition-colors ${
+                                            isActive(item)
+                                                ? 'bg-[#FFB800] text-slate-950 shadow-md'
+                                                : 'text-slate-200 hover:bg-white/10 active:bg-white/15'
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-2.5">
+                                            {item.icon && <item.icon className="h-4 w-4" />}
+                                            <span>{item.label}</span>
+                                        </div>
+                                    </Link>
+                                );
+                            })}
                         </div>
                     </div>
                 )}
@@ -338,8 +523,8 @@ export default function PublicLayout({
                                         </Link>
                                     </li>
                                     <li>
-                                        <Link href={route('laporan.publik.pohon-kinerja')} className="hover:text-[#FFB800] transition-colors">
-                                            Pohon Kinerja Cascading PUPR
+                                        <Link href={updatesUrl} className="hover:text-[#FFB800] transition-colors">
+                                            Informasi Update PUPR
                                         </Link>
                                     </li>
                                     <li>

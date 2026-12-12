@@ -9,8 +9,8 @@ import { RichTextEditor } from '@/Components/RichTextEditor';
 import { YouTubePlayer, YouTubeIcon } from '@/Components/YouTubePlayer';
 import { isYouTubeUrl } from '@/lib/video';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { FormEventHandler } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { FormEventHandler, useEffect, useState } from 'react';
+import { ArrowLeft, Image as ImageIcon, Trash2 } from 'lucide-react';
 import PageHeader from '@/Components/Dashboard/PageHeader';
 
 interface Props extends PageProps {
@@ -25,22 +25,29 @@ interface Props extends PageProps {
         version: number;
         status: string;
         file_path: string | null;
+        cover_image: string | null;
+        cover_image_url: string | null;
         external_url: string | null;
     };
 }
 
+const INFORMASI_UPDATE_TYPES = ['publication', 'news', 'infographic', 'press_release'];
+
 const typeOptions = [
+    { value: 'publication', label: 'Publikasi (Informasi Update)' },
+    { value: 'news', label: 'Berita Resmi PUPR (Informasi Update)' },
+    { value: 'infographic', label: 'Infografis (Informasi Update)' },
+    { value: 'press_release', label: 'Berita dan Siaran Pers (Informasi Update)' },
     { value: 'regulation', label: 'Regulasi' },
     { value: 'guideline', label: 'Pedoman' },
     { value: 'sop', label: 'SOP' },
     { value: 'faq', label: 'FAQ' },
-    { value: 'news', label: 'Berita' },
     { value: 'tutorial', label: 'Tutorial' },
     { value: 'video_tutorial', label: 'Video Tutorial' },
-    { value: 'external_link', label: 'Tautan Aplikasi Pendukung' },
+    { value: 'external_link', label: 'Tautan Aplikasi Pendukung (Opsional)' },
 ];
 
-export default function KnowledgeEdit({ auth, document }: Props) {
+export default function KnowledgeEdit({ document }: Props) {
     const form = useForm({
         title: document.title,
         document_type: document.document_type,
@@ -50,18 +57,41 @@ export default function KnowledgeEdit({ auth, document }: Props) {
         access: document.access,
         external_url: document.external_url ?? '',
         file: null as File | null,
+        cover_image: null as File | null,
+        remove_cover_image: false,
         publish: false,
     });
 
+    const [newCoverPreview, setNewCoverPreview] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!form.data.cover_image) {
+            setNewCoverPreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(form.data.cover_image);
+        setNewCoverPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [form.data.cover_image]);
+
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        form.put(route('knowledge.update', document.id), {
+        // Gunakan POST + _method: 'put' agar multipart/form-data (upload file & gambar) diproses PHP dengan benar
+        form.transform((data) => ({
+            ...data,
+            _method: 'put',
+        }));
+        form.post(route('knowledge.update', document.id), {
             forceFormData: true,
         });
     };
 
     const isVideoType = form.data.document_type === 'video_tutorial';
+    const isInformasiUpdate = INFORMASI_UPDATE_TYPES.includes(form.data.document_type);
     const hasYouTubeUrl = isYouTubeUrl(form.data.external_url);
+
+    const activePreviewUrl =
+        newCoverPreview ?? (!form.data.remove_cover_image ? document.cover_image_url : null);
 
     return (
         <AuthenticatedLayout>
@@ -69,7 +99,7 @@ export default function KnowledgeEdit({ auth, document }: Props) {
 
             <div className="space-y-6 p-6">
                 <PageHeader
-                    title="Edit Dokumen Informasi"
+                    title="Edit Dokumen & Informasi Update"
                     description={`Memperbarui dokumen "${document.title}".`}
                     breadcrumbs={[
                         { label: 'Pusat Informasi', href: route('knowledge.index') },
@@ -98,7 +128,7 @@ export default function KnowledgeEdit({ auth, document }: Props) {
                                 <Label>Judul</Label>
                                 <Input
                                     type="text"
-                                    placeholder="Judul artikel atau dokumen referensi"
+                                    placeholder="Judul publikasi, berita, infografis, atau dokumen referensi"
                                     value={form.data.title}
                                     onChange={(e) => form.setData('title', e.target.value)}
                                     className="mt-1"
@@ -112,7 +142,7 @@ export default function KnowledgeEdit({ auth, document }: Props) {
 
                             <div className="grid gap-4 sm:grid-cols-3">
                                 <div>
-                                    <Label>Tipe</Label>
+                                    <Label>Tipe Konten</Label>
                                     <SelectNative
                                         value={form.data.document_type}
                                         onChange={(e) =>
@@ -128,10 +158,14 @@ export default function KnowledgeEdit({ auth, document }: Props) {
                                     </SelectNative>
                                 </div>
                                 <div>
-                                    <Label>Kategori</Label>
+                                    <Label>Kategori / Topik</Label>
                                     <Input
                                         type="text"
-                                        placeholder="mis. Keuangan / SAKIP"
+                                        placeholder={
+                                            isInformasiUpdate
+                                                ? 'mis. Konektivitas / Jalan / SDA'
+                                                : 'mis. Keuangan / SAKIP'
+                                        }
                                         value={form.data.category}
                                         onChange={(e) =>
                                             form.setData('category', e.target.value)
@@ -152,6 +186,61 @@ export default function KnowledgeEdit({ auth, document }: Props) {
                                         <option value="public">Publik</option>
                                     </SelectNative>
                                 </div>
+                            </div>
+
+                            {/* Upload / Ganti Gambar Cover / Infografis */}
+                            <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-900/40">
+                                <Label className="flex items-center gap-1.5">
+                                    <ImageIcon className="h-4 w-4 text-primary" />
+                                    <span>
+                                        {form.data.document_type === 'infographic'
+                                            ? 'Gambar Infografis (JPG/PNG/WEBP, maks. 5 MB)'
+                                            : 'Gambar Cover / Thumbnail (opsional, JPG/PNG/WEBP, maks. 5 MB)'}
+                                    </span>
+                                </Label>
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                                    onChange={(e) => {
+                                        const picked = e.target.files?.[0] ?? null;
+                                        form.setData((prev) => ({
+                                            ...prev,
+                                            cover_image: picked,
+                                            remove_cover_image: picked ? false : prev.remove_cover_image,
+                                        }));
+                                    }}
+                                    className="mt-2 block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100 dark:text-gray-400 dark:file:bg-primary/20 dark:file:text-primary"
+                                />
+                                {activePreviewUrl && (
+                                    <div className="mt-3 flex flex-col items-start gap-2">
+                                        <img
+                                            src={activePreviewUrl}
+                                            alt="Pratinjau gambar cover"
+                                            className="max-h-56 rounded-xl border border-slate-200 object-contain shadow-xs dark:border-slate-700"
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => {
+                                                form.setData((prev) => ({
+                                                    ...prev,
+                                                    cover_image: null,
+                                                    remove_cover_image: true,
+                                                }));
+                                            }}
+                                            className="h-8 gap-1.5 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+                                        >
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                            Hapus Gambar
+                                        </Button>
+                                    </div>
+                                )}
+                                {form.errors.cover_image && (
+                                    <p className="mt-1 text-xs text-red-600">
+                                        {form.errors.cover_image}
+                                    </p>
+                                )}
                             </div>
 
                             {isVideoType && (
@@ -221,7 +310,7 @@ export default function KnowledgeEdit({ auth, document }: Props) {
                                     <RichTextEditor
                                         value={form.data.content}
                                         onChange={(html: string) => form.setData('content', html)}
-                                        placeholder="Tulis isi panduan, materi, atau penjelasan dokumen referensi..."
+                                        placeholder="Tulis isi berita, ringkasan publikasi, sumber data, atau penjelasan dokumen..."
                                     />
                                 </div>
                                 {form.errors.content && (
@@ -235,7 +324,7 @@ export default function KnowledgeEdit({ auth, document }: Props) {
                                 <Label>Tag (pisahkan dengan koma)</Label>
                                 <Input
                                     type="text"
-                                    placeholder="mis. SAKIP, regulasi, 2026"
+                                    placeholder="mis. SAKIP, jembatan, infrastruktur, 2026"
                                     value={form.data.tags}
                                     onChange={(e) => form.setData('tags', e.target.value)}
                                     className="mt-1"
@@ -246,7 +335,7 @@ export default function KnowledgeEdit({ auth, document }: Props) {
                                 <Label>
                                     {isVideoType
                                         ? 'Ganti Dokumen Pendukung (opsional)'
-                                        : 'Ganti Lampiran (opsional)'}
+                                        : 'Ganti Lampiran Dokumen Unduhan (opsional)'}
                                 </Label>
                                 <input
                                     type="file"
@@ -281,7 +370,7 @@ export default function KnowledgeEdit({ auth, document }: Props) {
                                 )}
                             </div>
 
-                            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-border">
+                            <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-border">
                                 <Button variant="ghost" asChild>
                                     <Link href={route('knowledge.index')}>Batal</Link>
                                 </Button>

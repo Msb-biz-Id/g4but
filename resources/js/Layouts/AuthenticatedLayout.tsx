@@ -602,10 +602,15 @@ export default function Authenticated({
                     show: canViewKnowledge, // ✅ AKTIF
                 },
                 {
-                    href: route('knowledge.index') + '?document_type=news',
-                    label: 'Berita',
+                    href: route('knowledge.index') + '?document_type=informasi_update',
+                    label: 'Informasi Update',
                     icon: Newspaper,
-                    active: route().current('knowledge*') && (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('document_type') === 'news'),
+                    active:
+                        route().current('knowledge*') &&
+                        typeof window !== 'undefined' &&
+                        ['informasi_update', 'publication', 'news', 'infographic', 'press_release'].includes(
+                            new URLSearchParams(window.location.search).get('document_type') ?? '',
+                        ),
                     show: canViewKnowledge, // ✅ AKTIF
                 },
                 {

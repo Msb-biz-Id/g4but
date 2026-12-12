@@ -311,6 +311,7 @@ Route::middleware('auth')->group(function () {
         Route::post('knowledge/{document}/unpublish', [KnowledgeController::class, 'unpublish'])->name('knowledge.unpublish');
         Route::delete('knowledge/{document}', [KnowledgeController::class, 'destroy'])->name('knowledge.destroy');
         Route::get('knowledge/{document}/download', [KnowledgeController::class, 'download'])->name('knowledge.download');
+        Route::get('knowledge/{document}/image', [KnowledgeController::class, 'image'])->name('knowledge.image');
 
         Route::get('ai', [AiController::class, 'index'])->name('ai.index');
         Route::post('ai/executive-summary', [AiController::class, 'executiveSummary'])->middleware('throttle:ai')->name('ai.executive-summary');
@@ -496,9 +497,12 @@ Route::middleware('auth')->group(function () {
     });
 });
 
+Route::get('/informasi-update', [KnowledgeController::class, 'publicUpdates'])->name('informasi.update.index');
+
 Route::prefix('informasi')->group(function () {
     Route::get('/', [KnowledgeController::class, 'publicIndex'])->name('knowledge.public.index');
     Route::get('{document}/download', [KnowledgeController::class, 'publicDownload'])->name('knowledge.public.download');
+    Route::get('{document}/image', [KnowledgeController::class, 'publicImage'])->name('knowledge.public.image');
     Route::get('{document}', [KnowledgeController::class, 'publicShow'])->name('knowledge.public.show');
 });
 

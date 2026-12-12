@@ -11,7 +11,7 @@ class KnowledgeDocument extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'title', 'document_type', 'category', 'content', 'file_path', 'external_url', 'version',
+        'title', 'document_type', 'category', 'content', 'file_path', 'cover_image', 'external_url', 'version',
         'status', 'access', 'tags', 'published_by', 'published_at',
     ];
 

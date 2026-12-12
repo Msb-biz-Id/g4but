@@ -9,34 +9,65 @@ import { RichTextEditor } from '@/Components/RichTextEditor';
 import { YouTubePlayer, YouTubeIcon } from '@/Components/YouTubePlayer';
 import { isYouTubeUrl } from '@/lib/video';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { FormEventHandler } from 'react';
-import { AlertCircle, Video, ArrowLeft } from 'lucide-react';
+import { FormEventHandler, useEffect, useState } from 'react';
+import { ArrowLeft, Image as ImageIcon, Trash2 } from 'lucide-react';
 import PageHeader from '@/Components/Dashboard/PageHeader';
 
-interface Props extends PageProps {}
+interface Props extends PageProps {
+    defaultType?: string;
+}
+
+const INFORMASI_UPDATE_TYPES = ['publication', 'news', 'infographic', 'press_release'];
 
 const typeOptions = [
+    { value: 'publication', label: 'Publikasi (Informasi Update)' },
+    { value: 'news', label: 'Berita Resmi PUPR (Informasi Update)' },
+    { value: 'infographic', label: 'Infografis (Informasi Update)' },
+    { value: 'press_release', label: 'Berita dan Siaran Pers (Informasi Update)' },
     { value: 'regulation', label: 'Regulasi' },
     { value: 'guideline', label: 'Pedoman' },
     { value: 'sop', label: 'SOP' },
     { value: 'faq', label: 'FAQ' },
-    { value: 'news', label: 'Berita' },
     { value: 'tutorial', label: 'Tutorial' },
     { value: 'video_tutorial', label: 'Video Tutorial' },
-    { value: 'external_link', label: 'Tautan Aplikasi Pendukung' },
+    { value: 'external_link', label: 'Tautan Aplikasi Pendukung (Opsional)' },
 ];
 
-export default function KnowledgeCreate({ auth }: Props) {
+export default function KnowledgeCreate({ defaultType = 'regulation' }: Props) {
+    const initialType = defaultType === 'informasi_update' ? 'news' : defaultType;
+    const isInitialPublic = INFORMASI_UPDATE_TYPES.includes(initialType);
+
     const form = useForm({
         title: '',
-        document_type: 'regulation',
+        document_type: initialType,
         category: '',
         content: '',
         tags: '',
-        access: 'internal',
+        access: isInitialPublic ? 'public' : 'internal',
         external_url: '',
         file: null as File | null,
+        cover_image: null as File | null,
     });
+
+    const [coverPreview, setCoverPreview] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!form.data.cover_image) {
+            setCoverPreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(form.data.cover_image);
+        setCoverPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [form.data.cover_image]);
+
+    const handleTypeChange = (nextType: string) => {
+        form.setData((prev) => ({
+            ...prev,
+            document_type: nextType,
+            access: INFORMASI_UPDATE_TYPES.includes(nextType) ? 'public' : prev.access,
+        }));
+    };
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -44,6 +75,7 @@ export default function KnowledgeCreate({ auth }: Props) {
     };
 
     const isVideoType = form.data.document_type === 'video_tutorial';
+    const isInformasiUpdate = INFORMASI_UPDATE_TYPES.includes(form.data.document_type);
     const hasYouTubeUrl = isYouTubeUrl(form.data.external_url);
 
     return (
@@ -52,8 +84,8 @@ export default function KnowledgeCreate({ auth }: Props) {
 
             <div className="space-y-6 p-6">
                 <PageHeader
-                    title="Tambah Dokumen Informasi"
-                    description="Publikasikan dokumen regulasi, SOP, pedoman, atau tutorial baru ke repositori pengetahuan."
+                    title="Tambah Dokumen & Informasi Update"
+                    description="Tambahkan publikasi, berita resmi PUPR, infografis, siaran pers, regulasi, SOP, pedoman, atau tutorial baru."
                     breadcrumbs={[
                         { label: 'Pusat Informasi', href: route('knowledge.index') },
                         { label: 'Basis Pengetahuan', href: route('knowledge.index') },
@@ -81,7 +113,7 @@ export default function KnowledgeCreate({ auth }: Props) {
                                 <Label>Judul</Label>
                                 <Input
                                     type="text"
-                                    placeholder="Judul artikel atau dokumen referensi"
+                                    placeholder="Judul publikasi, berita, infografis, atau dokumen referensi"
                                     value={form.data.title}
                                     onChange={(e) => form.setData('title', e.target.value)}
                                     className="mt-1"
@@ -95,12 +127,10 @@ export default function KnowledgeCreate({ auth }: Props) {
 
                             <div className="grid gap-4 sm:grid-cols-3">
                                 <div>
-                                    <Label>Tipe</Label>
+                                    <Label>Tipe Konten</Label>
                                     <SelectNative
                                         value={form.data.document_type}
-                                        onChange={(e) =>
-                                            form.setData('document_type', e.target.value)
-                                        }
+                                        onChange={(e) => handleTypeChange(e.target.value)}
                                         className="mt-1"
                                     >
                                         {typeOptions.map((opt) => (
@@ -111,14 +141,18 @@ export default function KnowledgeCreate({ auth }: Props) {
                                     </SelectNative>
                                 </div>
                                 <div>
-                                    <Label>Kategori</Label>
+                                    <Label>Kategori / Topik</Label>
                                     <Input
                                         type="text"
                                         value={form.data.category}
                                         onChange={(e) =>
                                             form.setData('category', e.target.value)
                                         }
-                                        placeholder="mis. Keuangan / SAKIP"
+                                        placeholder={
+                                            isInformasiUpdate
+                                                ? 'mis. Konektivitas / Jalan / SDA'
+                                                : 'mis. Keuangan / SAKIP'
+                                        }
                                         className="mt-1"
                                     />
                                 </div>
@@ -135,6 +169,56 @@ export default function KnowledgeCreate({ auth }: Props) {
                                         <option value="public">Publik</option>
                                     </SelectNative>
                                 </div>
+                            </div>
+
+                            {isInformasiUpdate && (
+                                <div className="rounded-lg border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200">
+                                    Konten dengan tipe ini akan tampil di halaman publik <strong>Informasi Update</strong> setelah akses diatur ke <strong>Publik</strong> dan statusnya <strong>Diterbitkan</strong>. Kolom <em>Kategori / Topik</em> otomatis menjadi filter Topik di sisi kiri halaman publik.
+                                </div>
+                            )}
+
+                            {/* Upload Gambar Cover / Infografis */}
+                            <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-900/40">
+                                <Label className="flex items-center gap-1.5">
+                                    <ImageIcon className="h-4 w-4 text-primary" />
+                                    <span>
+                                        {form.data.document_type === 'infographic'
+                                            ? 'Upload Gambar Infografis (JPG/PNG/WEBP, maks. 5 MB)'
+                                            : 'Upload Gambar Cover / Thumbnail (opsional, JPG/PNG/WEBP, maks. 5 MB)'}
+                                    </span>
+                                </Label>
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                                    onChange={(e) =>
+                                        form.setData('cover_image', e.target.files?.[0] ?? null)
+                                    }
+                                    className="mt-2 block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100 dark:text-gray-400 dark:file:bg-primary/20 dark:file:text-primary"
+                                />
+                                {coverPreview && (
+                                    <div className="mt-3 flex flex-col items-start gap-2">
+                                        <img
+                                            src={coverPreview}
+                                            alt="Pratinjau gambar cover"
+                                            className="max-h-56 rounded-xl border border-slate-200 object-contain shadow-xs dark:border-slate-700"
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => form.setData('cover_image', null)}
+                                            className="h-8 gap-1.5 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+                                        >
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                            Hapus Pilihan Gambar
+                                        </Button>
+                                    </div>
+                                )}
+                                {form.errors.cover_image && (
+                                    <p className="mt-1 text-xs text-red-600">
+                                        {form.errors.cover_image}
+                                    </p>
+                                )}
                             </div>
 
                             {isVideoType && (
@@ -204,7 +288,7 @@ export default function KnowledgeCreate({ auth }: Props) {
                                     <RichTextEditor
                                         value={form.data.content}
                                         onChange={(html: string) => form.setData('content', html)}
-                                        placeholder="Tulis isi panduan, materi, atau penjelasan dokumen referensi..."
+                                        placeholder="Tulis isi berita, ringkasan publikasi, sumber data, atau penjelasan dokumen..."
                                     />
                                 </div>
                                 {form.errors.content && (
@@ -220,7 +304,7 @@ export default function KnowledgeCreate({ auth }: Props) {
                                     type="text"
                                     value={form.data.tags}
                                     onChange={(e) => form.setData('tags', e.target.value)}
-                                    placeholder="mis. SAKIP, regulasi, 2026"
+                                    placeholder="mis. SAKIP, jembatan, infrastruktur, 2026"
                                     className="mt-1"
                                 />
                             </div>
@@ -229,7 +313,7 @@ export default function KnowledgeCreate({ auth }: Props) {
                                 <Label>
                                     {isVideoType
                                         ? 'Lampiran Dokumen / Modul Pendukung (opsional)'
-                                        : 'Lampiran (opsional)'}
+                                        : 'Lampiran Dokumen Unduhan (opsional, PDF/DOCX/XLSX/PPTX)'}
                                 </Label>
                                 <input
                                     type="file"
@@ -251,7 +335,7 @@ export default function KnowledgeCreate({ auth }: Props) {
                                 )}
                             </div>
 
-                            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-border">
+                            <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-border">
                                 <Button variant="ghost" asChild>
                                     <Link href={route('knowledge.index')}>Batal</Link>
                                 </Button>
